@@ -1,7 +1,7 @@
 # Authentication in the Go API
 
-How sign-in works inside the Go server. All of it is built in `../docsbuddy-server`, except real email and text message
-senders and push device registration.
+How sign-in works inside the Go server. All of it is built in `../docsbuddy-server`, except a real text message
+sender.
 
 The requests, responses and error codes are in [api-reference.md](api-reference.md) (endpoints 2–33 and 35). The
 tables are in [api-auth-schema.sql](api-auth-schema.sql). Methods: email and password, mobile number (SMS code),
@@ -50,7 +50,7 @@ Read from the environment. **Refuse to start** if anything required is missing; 
 | `TOTP_ENC_KEY` | 32 bytes, AES-256-GCM. Changing it is not supported yet |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Google |
 | `MICROSOFT_CLIENT_ID`, `MICROSOFT_CLIENT_SECRET` | Microsoft (the secret expires; diary it) |
-| `EMAIL_SENDER` | Only `console` exists (development). A real provider will need its own key and sender |
+| `EMAIL_SENDER` | `console` (development) or `smtp` with `SMTP_HOST`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD`, `EMAIL_FROM` |
 | `SMS_SENDER` | `console` (development) or `none`. A real provider will need keys and, in India, DLT ids |
 | `SMS_ALLOWED_COUNTRIES` | Start with `+91` |
 

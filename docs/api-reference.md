@@ -1,8 +1,7 @@
 # DocsBuddy API (Go backend)
 
-The REST contract for a Go server that replaces Supabase. **Partly built:** the server in `../docsbuddy-server`
-implements endpoints 1–36 and 41–85 (sign-in, the account, families, rooms, assets, records, reminders and
-documents). Notification settings and push devices (37–40) are proposed.
+The REST contract for a Go server that replaces Supabase. **Built:** the server in `../docsbuddy-server`
+implements endpoints 1–85. Where it differs from the first proposal, an "As built" note says how.
 
 Built from the app's repository interfaces (`lib/features/*/domain/*_repository.dart`) and the Supabase schema and
 Edge Functions as they were in git at commit `98481a7` (they were removed in `b9d61cc`). It also closes the server
@@ -750,6 +749,10 @@ Errors: `422 offsets_required` · `400 invalid_request`.
 
 `204`. Errors: `404 not_found`.
 
+**As built** (37–40): `quiet_start` equal to `quiet_end` means no quiet hours; an empty `channels` list means no
+reminders from the server. `local` is the phone's own reminder, which the server never sends. A device registration ends
+with its sign-in. Errors for bad values are `400 invalid_request`.
+
 ## 8. Families
 
 A Family also has `currency` (`"INR"`). A family has at most 8 members (an operator can change this).
@@ -975,7 +978,8 @@ Multipart field `file`. `200` Asset. Delete the replaced file.
 | Delete (70), complete (71) | Yes | `409 record_managed`: renew or close the record |
 
 - Sending `provider`, `policy_no` or `cost`, or a record's kind, to 68 or 69 answers `422 use_records`.
-- `notify_offsets: null` currently means `[30, 7, 1]`; people's own defaults arrive with notification settings.
+- `notify_offsets: null` means the person's `default_offsets` (endpoint 38).
+- Changing a date does not clear its notification log: the log is keyed by date, so the new date is told afresh.
 - Completing (71) also accepts `cost`. A date can be completed only once, even if the task is moved back to it.
 
 ### 66. `GET /reminders`
@@ -1155,6 +1159,17 @@ Nobody can demote or remove the owner.
 - Never log passwords, codes, tokens or file contents.
 
 ## 14. Background jobs
+
+**As built:**
+
+- Reminders go to every family member by their `channels`: `email` to a verified address, `whatsapp` to a verified
+  number, and `push` only when an operator has turned reminders by push on (off by default, as the app also reminds
+  locally).
+- A date is told on each of its `notify_offsets` and on the day itself; an empty list means never. Sending starts at
+  09:00 on the person's clock (an operator setting) and waits out quiet hours. Text is English.
+- A reminder push carries `{ "type": "reminder", "family_id", "asset_id", "reminder_id", "payload": "asset/<id>" }`.
+- The sync push has `"table"` as one of `assets`, `locations`, `documents`, `records`, `reminders`. Changes close
+  together are combined, so treat it as "something changed" and refresh.
 
 Not public endpoints. These replace the three Edge Functions.
 

@@ -51,7 +51,7 @@ see which known defects still reproduce, read [docs/e2e-testing.md](docs/e2e-tes
 | Theming & dark mode | [docs/theming.md](docs/theming.md) |
 | End-to-end tests | [docs/e2e-testing.md](docs/e2e-testing.md) |
 | Open issues and improvements | [docs/e2e-findings.md](docs/e2e-findings.md) |
-| Go API contract (partly built) | [docs/api-reference.md](docs/api-reference.md) |
+| Go API contract (server built; app not yet connected) | [docs/api-reference.md](docs/api-reference.md) |
 | Go API sign-in design and schema | [docs/api-auth.md](docs/api-auth.md) |
 | Push notifications | [docs/push-setup.md](docs/push-setup.md) |
 | Google Play release | [docs/play-store-release.md](docs/play-store-release.md) |
