@@ -32,6 +32,14 @@ See [widgetbook/README.md](widgetbook/README.md).
 After changing freezed models run `dart run build_runner build`; translations
 are generated from `lib/l10n/app_en.arb` on `flutter pub get` / `flutter run`.
 
+## Tests
+
+```bash
+flutter test
+```
+That includes the end-to-end flows. To run them on a phone or simulator, and to
+see which known defects still reproduce, read [docs/e2e-testing.md](docs/e2e-testing.md).
+
 ## Docs
 
 | Topic | File |
@@ -41,5 +49,9 @@ are generated from `lib/l10n/app_en.arb` on `flutter pub get` / `flutter run`.
 | Swapping or adding a backend | [docs/backends.md](docs/backends.md) |
 | Localization | [docs/localization.md](docs/localization.md) |
 | Theming & dark mode | [docs/theming.md](docs/theming.md) |
+| End-to-end tests | [docs/e2e-testing.md](docs/e2e-testing.md) |
+| Open issues and improvements | [docs/e2e-findings.md](docs/e2e-findings.md) |
+| Go API contract (partly built) | [docs/api-reference.md](docs/api-reference.md) |
+| Go API sign-in design and schema | [docs/api-auth.md](docs/api-auth.md) |
 | Push notifications | [docs/push-setup.md](docs/push-setup.md) |
 | Google Play release | [docs/play-store-release.md](docs/play-store-release.md) |

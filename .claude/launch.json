@@ -1,0 +1,17 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "docsbuddy-server",
+      "runtimeExecutable": "make",
+      "runtimeArgs": ["-C", "../docsbuddy-server", "dev"],
+      "port": 8080
+    },
+    {
+      "name": "er-diagram",
+      "runtimeExecutable": "make",
+      "runtimeArgs": ["-C", "../docsbuddy-server", "diagram"],
+      "port": 8765
+    }
+  ]
+}
