@@ -50,7 +50,8 @@ them on a phone or simulator, read [docs/e2e-testing.md](docs/e2e-testing.md).
 | Localization | [docs/localization.md](docs/localization.md) |
 | Theming & dark mode | [docs/theming.md](docs/theming.md) |
 | End-to-end tests | [docs/e2e-testing.md](docs/e2e-testing.md) |
-| Open issues and improvements | [docs/e2e-findings.md](docs/e2e-findings.md) |
+| Known issues and what is not done | [docs/known-issues.md](docs/known-issues.md) |
+| How each end-to-end finding was settled | [docs/e2e-findings.md](docs/e2e-findings.md) |
 | The API the app calls | `docs/MOBILE_API.md` in `docsbuddy-server` |
 | Push notifications | [docs/push-setup.md](docs/push-setup.md) |
 | Google Play release | [docs/play-store-release.md](docs/play-store-release.md) |

@@ -48,7 +48,7 @@ Status of what's needed to ship a Play **internal testing** build.
       once iOS signing exists — intentionally not pre-wired (would break signed builds)
 
 ## E. Build & upload the AAB (manual)
-- [x] `version: 2.0.62+30` (> your prior 29 / 2.0.61) and release signing config
+- [x] `version:` in `pubspec.yaml` (now 2.5.0+42; the code must exceed the last upload) and release signing config
 - [x] `Release AAB + Play deploy (manual)` workflow builds the signed AAB
 - [ ] Run it (Actions → Run workflow) → download `docsbuddy-release-aab`
 - [ ] Play Console → Internal testing → Create release → upload the AAB → add

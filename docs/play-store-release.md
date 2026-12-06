@@ -9,7 +9,7 @@ upload, and roll out. Steps below cover both.
 
 ## 0. Version
 
-`pubspec.yaml` → `version: 2.0.62+30` → **versionName 2.0.62**, **versionCode 30**
+`pubspec.yaml` → `version: 2.5.0+42` → **versionName 2.5.0**, **versionCode 42** (raise the code with every upload)
 (your previous upload was 29 / 2.0.61; Play requires the code to increase every
 upload). Bump the `+NN` build number for each new upload.
 
