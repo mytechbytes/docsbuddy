@@ -60,6 +60,16 @@ class RecordingNotificationService implements NotificationService {
 
   @override
   Future<void> showTest() async => tests++;
+
+  /// Notifications "tapped" by a test.
+  final tapped = StreamController<String>.broadcast();
+  String? launchedBy;
+
+  @override
+  Stream<String> get taps => tapped.stream;
+
+  @override
+  Future<String?> launchPayload() async => launchedBy;
 }
 
 class FakePushMessagingService implements PushMessagingService {

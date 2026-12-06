@@ -41,6 +41,23 @@ class FakeFamilyRepository implements FamilyRepository {
   }
 
   @override
+  Future<List<Family>> myFamilies() async => [?_family];
+
+  @override
+  Future<void> switchFamily(String familyId) async {}
+
+  @override
+  Future<void> transferOwnership({required String familyId, required String userId}) async {
+    await _delay();
+    final i = _members.indexWhere((m) => m.userId == userId);
+    if (i < 0) throw const ValidationFailure('Member not found.');
+    final me = _members.indexWhere((m) => m.role == FamilyRole.owner);
+    if (me >= 0) _members[me] = _members[me].copyWith(role: FamilyRole.admin);
+    _members[i] = _members[i].copyWith(role: FamilyRole.owner);
+    _family = _family?.copyWith(ownerId: userId);
+  }
+
+  @override
   Future<void> removeMember({required String familyId, required String userId}) async {
     await _delay();
     final target = _members.where((m) => m.userId == userId).firstOrNull;

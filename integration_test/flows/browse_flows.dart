@@ -68,6 +68,18 @@ void browseFlows() {
       expect(ui.location, AppRoutes.assetPattern);
     });
 
+    appTest('tapping a reminder notification opens its asset', (tester, app) async {
+      final ui = await app.launchSignedIn(tester);
+      final fridge = (await app.query(tester, app.catalog.assets)).singleWhere((a) => a.name == _fridge);
+      final alert = app.notifications.scheduled.last.firstWhere((a) => a.payload == 'asset/${fridge.id}');
+      expect(alert.title, contains(_fridge));
+
+      app.notifications.tapped.add(alert.payload);
+      await ui.idle();
+      expect(ui.location, AppRoutes.assetPattern);
+      expect(find.text(_fridge), findsWidgets);
+    });
+
     appTest('a push from another family member refreshes the lists', (tester, app) async {
       app.push.available = true;
       app.push.currentToken = 'token-1';

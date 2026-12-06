@@ -221,6 +221,9 @@ void assetFlows() {
       final card = find.ancestor(of: find.text('manual.pdf'), matching: find.byType(InkWell)).first;
       await ui.tap(find.descendant(of: card, matching: find.byIcon(Icons.more_vert)));
       await ui.tapText(l.commonDelete);
+      // It asks first; nothing is removed until it is confirmed.
+      expect(find.text(l.docsDeleteTitle), findsOneWidget);
+      await ui.tap(find.widgetWithText(TextButton, l.commonDelete));
       expect(find.text('manual.pdf'), findsNothing);
       expect(find.text('receipt.png'), findsOneWidget);
     });

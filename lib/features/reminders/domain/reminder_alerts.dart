@@ -1,3 +1,4 @@
+import 'notification_payload.dart';
 import '../../../core/notifications/local_alert.dart';
 import '../../catalog/domain/catalog_models.dart';
 
@@ -20,7 +21,8 @@ List<LocalAlert> buildReminderAlerts(
 
   for (final r in reminders) {
     for (final off in {...r.notifyOffsets, 0}) {
-      final day = r.dueDate.subtract(Duration(days: off));
+      // By calendar day: subtracting 24-hour spans lands an hour off, on the wrong day, across a clock change.
+      final day = DateTime(r.dueDate.year, r.dueDate.month, r.dueDate.day - off);
       final when =
           applyQuietHours(DateTime(day.year, day.month, day.day, hour), quietStart: quietStart, quietEnd: quietEnd);
       if (!when.isAfter(base)) continue;
@@ -29,7 +31,7 @@ List<LocalAlert> buildReminderAlerts(
         when: when,
         title: '${r.assetName} — ${r.label}',
         body: dueText(off),
-        payload: 'asset/${r.assetId}',
+        payload: assetPayload(r.assetId),
       ));
     }
   }

@@ -44,11 +44,11 @@ void main() {
 
     test('create seeds the type’s default services, attaches invoices, uploads the photo', () async {
       final sub = container.listen(assetEditorControllerProvider, (_, _) {});
-      final asset = await container.read(assetEditorControllerProvider.notifier).save(
+      final asset = (await container.read(assetEditorControllerProvider.notifier).save(
             draft: const AssetDraft(name: 'Bedroom AC', category: AssetCategoryKind.appliance, type: acCategory),
             photo: file('ac.jpg'),
             invoices: [file('invoice.pdf')],
-          );
+          )).value;
 
       expect(sub.read(), isA<AsyncData<void>>());
       final services = await catalog.remindersFor(asset.id);
@@ -62,11 +62,11 @@ void main() {
       final existing = (await catalog.assets()).first;
       final before = (await catalog.remindersFor(existing.id)).length;
 
-      final updated = await container.read(assetEditorControllerProvider.notifier).save(
+      final updated = (await container.read(assetEditorControllerProvider.notifier).save(
             draft: AssetDraft(name: 'Renamed', category: existing.category, type: acCategory),
             editing: existing,
             invoices: [file('ignored.pdf')],
-          );
+          )).value;
 
       expect(updated.name, 'Renamed');
       expect(await catalog.remindersFor(existing.id), hasLength(before));

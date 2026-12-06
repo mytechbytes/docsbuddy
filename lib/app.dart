@@ -5,6 +5,7 @@ import 'core/l10n/l10n.dart';
 import 'core/l10n/language_controller.dart';
 import 'core/theme/app_theme.dart';
 import 'features/settings/application/appearance_controller.dart';
+import 'features/shell/application/signed_in_services.dart';
 import 'features/settings/domain/appearance.dart';
 import 'features/security/presentation/app_lock_gate.dart';
 import 'routing/app_router.dart';
@@ -14,6 +15,7 @@ class DocsBuddyApp extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    ref.watch(signedInServicesProvider);
     return MaterialApp.router(
       title: 'DocsBuddy',
       debugShowCheckedModeBanner: false,

@@ -1,16 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../reminders/application/reminder_notification_sync.dart';
+import '../application/shell_tab.dart';
 import '../../catalog/presentation/assets_page.dart';
 import '../../catalog/presentation/rooms_page.dart';
 import '../../dashboard/presentation/dashboard_tab.dart';
-import '../../devices/application/push_registration.dart';
 import '../../family/presentation/family_page.dart';
 import '../../security/application/security_providers.dart';
 import '../../security/presentation/mfa_challenge_screen.dart';
 import '../../settings/presentation/settings_page.dart';
-import '../../catalog/application/catalog_sync.dart';
 import '../../../core/l10n/l10n.dart';
 
 /// Signed-in app shell with bottom navigation. Gates on the MFA step-up and
@@ -24,32 +22,25 @@ class HomeShell extends ConsumerStatefulWidget {
 }
 
 class _HomeShellState extends ConsumerState<HomeShell> {
-  int _index = 0;
-
   static const _tabs = [DashboardTab(), RoomsPage(), AssetsPage(), FamilyPage(), SettingsPage()];
 
   @override
   Widget build(BuildContext context) {
-    // Signed-in background work: local reminder notifications, refresh on
-    // silent push, and push-token registration.
-    ref.watch(reminderNotificationSyncProvider);
-    ref.watch(remoteChangeSyncProvider);
-    ref.watch(pushRegistrationProvider);
-
+    final tab = ref.watch(shellTabProvider);
     // AAL2 step-up comes before everything: a session with an enrolled
     // authenticator must pass the TOTP check first.
     if (ref.watch(mfaChallengeRequiredProvider).value ?? false) return const MfaChallengeScreen();
 
     return Scaffold(
-      body: IndexedStack(index: _index, children: _tabs),
+      body: IndexedStack(index: tab.index, children: _tabs),
       // Five labels share one row (64dp each on a small phone), so they stop
       // growing at 1.15×: past that "Settings" would break across lines. The icons
       // carry the meaning from there.
       bottomNavigationBar: MediaQuery.withClampedTextScaling(
         maxScaleFactor: 1.15,
         child: NavigationBar(
-          selectedIndex: _index,
-          onDestinationSelected: (i) => setState(() => _index = i),
+          selectedIndex: tab.index,
+          onDestinationSelected: (i) => ref.read(shellTabProvider.notifier).show(ShellTab.values[i]),
           destinations: [
             NavigationDestination(icon: const Icon(Icons.home_outlined), selectedIcon: const Icon(Icons.home), label: context.l10n.navHome),
             NavigationDestination(

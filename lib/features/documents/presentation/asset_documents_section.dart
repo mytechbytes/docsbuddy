@@ -10,8 +10,11 @@ import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/app_theme.dart';
 
 class AssetDocumentsSection extends ConsumerStatefulWidget {
-  const AssetDocumentsSection({super.key, required this.assetId});
+  const AssetDocumentsSection({super.key, required this.assetId, this.canEdit = true});
   final String assetId;
+
+  /// False for a viewer: they can open and share documents, not add or delete them.
+  final bool canEdit;
 
   @override
   ConsumerState<AssetDocumentsSection> createState() => _AssetDocumentsSectionState();
@@ -42,7 +45,8 @@ class _AssetDocumentsSectionState extends ConsumerState<AssetDocumentsSection> {
               child: Text(context.l10n.docsTitle, style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: context.palette.textMuted, letterSpacing: context.tracking(1))),
             ),
             const SizedBox(width: 8),
-            GestureDetector(
+            if (widget.canEdit)
+              GestureDetector(
               onTap: _add,
               child: Text(context.l10n.docsAdd, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: context.palette.accent)),
             ),
@@ -54,7 +58,7 @@ class _AssetDocumentsSectionState extends ConsumerState<AssetDocumentsSection> {
           error: (e, _) => Text(context.failureText(e), style: TextStyle(color: context.palette.textMuted)),
           data: (list) => list.isEmpty
               ? Padding(padding: const EdgeInsets.symmetric(vertical: 16), child: Text(context.l10n.docsEmpty, style: TextStyle(color: context.palette.textMuted)))
-              : DocumentGrid(assetId: widget.assetId, docs: list, canDelete: true),
+              : DocumentGrid(assetId: widget.assetId, docs: list, canDelete: widget.canEdit),
         ),
       ],
     );

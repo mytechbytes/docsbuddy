@@ -39,6 +39,12 @@ class NoopNotificationService implements NotificationService {
 
   @override
   Future<void> showTest() async {}
+
+  @override
+  Stream<String> get taps => const Stream.empty();
+
+  @override
+  Future<String?> launchPayload() async => null;
 }
 
 /// Push that never starts, so the shell's registration provider is a no-op.

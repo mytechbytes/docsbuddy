@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_timezone/flutter_timezone.dart';
@@ -17,6 +19,12 @@ abstract interface class NotificationService {
   Future<void> replaceAll(List<LocalAlert> alerts);
 
   Future<void> showTest();
+
+  /// The payload of each notification the person taps while the app is running.
+  Stream<String> get taps;
+
+  /// The payload of the notification whose tap started the app, if it was started by one (read once).
+  Future<String?> launchPayload();
 }
 
 class LocalNotificationService implements NotificationService {
@@ -25,6 +33,7 @@ class LocalNotificationService implements NotificationService {
   final FlutterLocalNotificationsPlugin _plugin;
   final AppLogger _logger;
   bool _ready = false;
+  final _taps = StreamController<String>.broadcast();
 
   static const _details = NotificationDetails(
     android: AndroidNotificationDetails(
@@ -57,6 +66,10 @@ class LocalNotificationService implements NotificationService {
           iOS: DarwinInitializationSettings(),
           macOS: DarwinInitializationSettings(),
         ),
+        onDidReceiveNotificationResponse: (response) {
+          final payload = response.payload;
+          if (payload != null && payload.isNotEmpty) _taps.add(payload);
+        },
       );
       _ready = true;
     } catch (e, st) {
@@ -99,6 +112,22 @@ class LocalNotificationService implements NotificationService {
       }
     } catch (e, st) {
       _logger.warning('Scheduling reminders failed', error: e, stackTrace: st);
+    }
+  }
+
+  @override
+  Stream<String> get taps => _taps.stream;
+
+  @override
+  Future<String?> launchPayload() async {
+    try {
+      await init();
+      final details = await _plugin.getNotificationAppLaunchDetails();
+      if (details?.didNotificationLaunchApp != true) return null;
+      return details?.notificationResponse?.payload;
+    } catch (e, st) {
+      _logger.warning('Reading the notification that started the app failed', error: e, stackTrace: st);
+      return null;
     }
   }
 

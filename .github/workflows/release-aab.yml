@@ -8,7 +8,7 @@ name: Release AAB + Play deploy (manual)
 #   ANDROID_KEYSTORE_PASSWORD store password
 #   ANDROID_KEY_ALIAS         key alias (e.g. upload)
 #   ANDROID_KEY_PASSWORD      key password
-#   API_BASE_URL              (optional) the DocsBuddy server, baked into the build
+#   API_BASE_URL              the DocsBuddy server (an https address), baked into the build; the build fails without it
 #
 # Extra secret to enable direct Play upload (otherwise the AAB is just an artifact):
 #   PLAY_SERVICE_ACCOUNT_JSON  full JSON of a Google Cloud service account that
@@ -73,6 +73,16 @@ jobs:
 
       - name: Install dependencies
         run: flutter pub get
+
+      - name: Require the server address
+        # Without it the app would fall back to the in-memory demo backend, which accepts any password.
+        env:
+          API_BASE_URL: ${{ secrets.API_BASE_URL }}
+        run: |
+          case "$API_BASE_URL" in
+            https://*) ;;
+            *) echo "::error::The API_BASE_URL secret must be set to the server's https address."; exit 1 ;;
+          esac
 
       - name: Build signed AAB
         env:

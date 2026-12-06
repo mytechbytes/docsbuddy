@@ -1,3 +1,4 @@
+import '../../../core/error/app_failure.dart';
 import 'dart:typed_data';
 
 import '../domain/profile.dart';
@@ -13,6 +14,11 @@ class FakeProfileRepository implements ProfileRepository {
 
   @override
   Future<Profile> get() async => _profile;
+
+  @override
+  Future<void> deleteAccount({required String currentPassword}) async {
+    if (currentPassword.isEmpty) throw const AuthFailure('Password is incorrect.', reason: FailureReason.currentPasswordIncorrect);
+  }
 
   @override
   Future<Profile> update({String? displayName, String? phone}) async {

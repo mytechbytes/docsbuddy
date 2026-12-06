@@ -93,6 +93,34 @@ class AppLocalizationsHi extends AppLocalizations {
   String get authTermsOfService => 'सेवा की शर्तों';
 
   @override
+  String get authCheckEmailToConfirm =>
+      'खाता बन गया। अपना ईमेल पता पुष्टि करने के लिए अपना ईमेल देखें, फिर साइन इन करें।';
+
+  @override
+  String get passwordHintStart => '8+ अक्षर, एक अंक और एक चिह्न का उपयोग करें।';
+
+  @override
+  String get passwordHintFair => 'ठीक है — एक बड़ा अक्षर या चिह्न जोड़ें।';
+
+  @override
+  String get passwordHintStrong => 'मज़बूत — इसे और बेहतर बनाएँ।';
+
+  @override
+  String get passwordHintExcellent => 'बहुत बढ़िया पासवर्ड।';
+
+  @override
+  String get passwordStrengthWeak => 'कमज़ोर';
+
+  @override
+  String get passwordStrengthFair => 'ठीक';
+
+  @override
+  String get passwordStrengthGood => 'अच्छा';
+
+  @override
+  String get passwordStrengthExcellent => 'बहुत बढ़िया';
+
+  @override
   String get authPrivacyPolicy => 'गोपनीयता नीति';
 
   @override
@@ -199,6 +227,9 @@ class AppLocalizationsHi extends AppLocalizations {
   String get settingsTestNotification => 'टेस्ट सूचना भेजें';
 
   @override
+  String get settingsPrefsLoadFailed => 'आपकी सूचना सेटिंग लोड नहीं हो सकीं।';
+
+  @override
   String get settingsTestNotificationSent => 'टेस्ट सूचना भेज दी गई।';
 
   @override
@@ -262,6 +293,14 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get errorNameRequired => 'कृपया नाम दर्ज करें।';
+
+  @override
+  String get errorAmountInvalid =>
+      'राशि को संख्या के रूप में लिखें, जैसे 4200.50।';
+
+  @override
+  String get errorMediaAccessDenied =>
+      'DocsBuddy कैमरा या फ़ोटो का उपयोग नहीं कर सकता। फ़ोन की सेटिंग में अनुमति दें, फिर दोबारा कोशिश करें।';
 
   @override
   String get errorRoomNameRequired => 'कृपया कमरे को नाम दें।';
@@ -371,6 +410,30 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get commonRetry => 'फिर कोशिश करें';
+
+  @override
+  String get discardTitle => 'जो आपने लिखा उसे छोड़ दें?';
+
+  @override
+  String get discardMessage => 'अभी बाहर जाने पर दर्ज की गई जानकारी खो जाएगी।';
+
+  @override
+  String get discardAction => 'छोड़ दें';
+
+  @override
+  String get mediaTakePhoto => 'फ़ोटो लें';
+
+  @override
+  String get mediaChooseFromGallery => 'गैलरी से चुनें';
+
+  @override
+  String get mediaBrowseFiles => 'फ़ाइलें ब्राउज़ करें';
+
+  @override
+  String get mediaScanWithCamera => 'कैमरे से स्कैन करें';
+
+  @override
+  String get mediaPhotosFromGallery => 'गैलरी से फ़ोटो';
 
   @override
   String get commonView => 'देखें';
@@ -684,6 +747,14 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
+  String get docsDeleteTitle => 'दस्तावेज़ हटाएँ?';
+
+  @override
+  String docsDeleteMessage(String name) {
+    return '“$name” हटा दिया जाएगा। इसे पूर्ववत नहीं किया जा सकता।';
+  }
+
+  @override
   String get catalogNoAssets =>
       'अभी कोई संपत्ति नहीं है। “संपत्ति जोड़ें” दबाएँ।';
 
@@ -994,6 +1065,29 @@ class AppLocalizationsHi extends AppLocalizations {
   String get familyChangeRole => 'भूमिका बदलें';
 
   @override
+  String get familySwitch => 'परिवार बदलें';
+
+  @override
+  String get familySwitchTitle => 'आपके परिवार';
+
+  @override
+  String get familyMakeOwner => 'मालिक बनाएँ';
+
+  @override
+  String get familyMakeOwnerTitle => 'स्वामित्व सौंपें?';
+
+  @override
+  String familyMakeOwnerMessage(String name) {
+    return '$name इस परिवार के मालिक बन जाएँगे और आप एडमिन बने रहेंगे।';
+  }
+
+  @override
+  String get loadingTransferringOwnership => 'स्वामित्व सौंपा जा रहा है…';
+
+  @override
+  String get loadingSwitchingFamily => 'परिवार बदला जा रहा है…';
+
+  @override
   String get familyRemoveFromFamily => 'परिवार से हटाएँ';
 
   @override
@@ -1046,13 +1140,26 @@ class AppLocalizationsHi extends AppLocalizations {
   String get profileNotificationPrefs => 'सूचना प्राथमिकताएँ';
 
   @override
+  String get profileDeleteAccount => 'खाता हटाएँ';
+
+  @override
+  String get profileDeleteAccountTitle => 'अपना खाता हटाएँ?';
+
+  @override
+  String get profileDeleteAccountMessage =>
+      'आपका खाता हमेशा के लिए हटा दिया जाएगा। यदि आप किसी ऐसे परिवार के मालिक हैं जिसमें अन्य लोग हैं, तो पहले उसे किसी को सौंप दें। इसे पूर्ववत नहीं किया जा सकता।';
+
+  @override
+  String get loadingDeletingAccount => 'आपका खाता हटाया जा रहा है…';
+
+  @override
   String get profileManagedInSettings => 'सेटिंग्स में प्रबंधित';
 
   @override
   String get profileDisplayName => 'प्रदर्शित नाम';
 
   @override
-  String get profilePhone => 'फ़ोन (WhatsApp रिमाइंडर के लिए)';
+  String get profilePhone => 'फ़ोन नंबर';
 
   @override
   String get profileDocuments => 'दस्तावेज़';
@@ -1314,7 +1421,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get onboardingBody3 =>
-      '60 / 30 / 7 / 1 दिन पहले के अलर्ट तय करें। पुश, ईमेल या WhatsApp — आपकी पसंद।';
+      'चुनें कब याद दिलाया जाए: 60, 30, 7 या 1 दिन पहले, आपके फ़ोन पर सूचना के रूप में।';
 
   @override
   String get onboardingEyebrow4 => 'साथ मिलकर';
@@ -1620,6 +1727,9 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get lockPromptEnable => 'ऐप लॉक चालू करने के लिए पुष्टि करें';
+
+  @override
+  String get lockPromptDisable => 'ऐप लॉक बंद करने के लिए पुष्टि करें';
 
   @override
   String get lockToggleFace => 'Face ID से लॉक करें';

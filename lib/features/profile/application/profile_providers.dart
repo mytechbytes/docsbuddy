@@ -1,3 +1,4 @@
+import '../../auth/application/auth_providers.dart';
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -19,6 +20,7 @@ class ProfileController extends AsyncNotifier<Profile> {
 
   @override
   Future<Profile> build() async {
+    ref.watch(sessionEpochProvider);
     final repo = ref.watch(profileRepositoryProvider);
     final profile = await repo.get();
     // Keep the server-side scheduler's timezone current (best-effort).
@@ -31,6 +33,16 @@ class ProfileController extends AsyncNotifier<Profile> {
   Future<void> updateInfo({required String displayName, required String phone}) async {
     final normalized = validatePhoneInput(phone);
     state = AsyncData(await _repo.update(displayName: displayName, phone: normalized));
+  }
+
+  /// Deletes the account (the backend checks the password), then ends this phone's session.
+  Future<void> deleteAccount(String currentPassword) async {
+    await _repo.deleteAccount(currentPassword: currentPassword);
+    try {
+      await ref.read(authRepositoryProvider).signOut();
+    } catch (_) {
+      // The account is gone; the phone's own session ends anyway when the backend refuses it.
+    }
   }
 
   Future<void> setAvatar(PickedMedia photo) async {

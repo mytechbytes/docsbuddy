@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../error/app_failure.dart';
 import '../error/failure_reporter.dart';
 import '../l10n/failure_text.dart';
 import '../l10n/l10n.dart';
@@ -38,6 +39,13 @@ extension FeedbackContext on BuildContext {
   }
 
   void showSuccess(String message) => _snack(message, AppColors.green);
+
+  /// Tells the person how many of the files a save carried could not be uploaded (nothing when all went up). The save
+  /// itself succeeded; the files are added again from the asset page.
+  void reportLostUploads({required int failed, required int total}) {
+    if (failed <= 0) return;
+    showFailure(ServerFailure('$failed of $total uploads failed.', reason: FailureReason.uploadsFailed, args: [failed, total]));
+  }
 
   void _snack(String message, Color color) {
     ScaffoldMessenger.of(this)

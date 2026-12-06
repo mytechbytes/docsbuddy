@@ -51,10 +51,14 @@ abstract class DashboardView with _$DashboardView {
 }
 
 final dashboardViewProvider = FutureProvider<DashboardView>((ref) async {
-  final (reminders, assets) = await (
+  // `Future.wait` on a list rethrows the failure itself; on a record it wraps it in a `ParallelWaitError`, which no
+  // screen recognises (it would read "something went wrong" offline instead of "check your connection").
+  final loaded = await Future.wait<Object>([
     ref.watch(upcomingRemindersProvider.future),
     ref.watch(assetsProvider.future),
-  ).wait;
+  ]);
+  final reminders = loaded[0] as List<Reminder>;
+  final assets = loaded[1] as List<Asset>;
   final filter = ref.watch(dashboardControllerProvider);
   final visible = sortedByUrgency(filterByKinds(reminders, filter.kinds));
   return DashboardView(

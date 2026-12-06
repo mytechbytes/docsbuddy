@@ -6,7 +6,10 @@ import 'catalog_models.dart';
 /// Assets, locations and services/reminders. Backend-agnostic; every method
 /// throws an `AppFailure` on error.
 abstract interface class CatalogRepository {
-  Future<List<Reminder>> upcomingReminders({int withinDays = 365});
+  /// Every open service, soonest first; with [withinDays], only those due within that many days. (There is no
+  /// horizon by default: a dashboard that stopped at a year would hide the passport due in 18 months from its
+  /// counts, its rooms and its search.)
+  Future<List<Reminder>> upcomingReminders({int? withinDays});
   Future<List<Asset>> assets();
   Future<Asset> asset(String id);
   Future<List<Reminder>> remindersFor(String assetId);

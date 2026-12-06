@@ -158,7 +158,13 @@ class SecurityPage extends ConsumerWidget {
   }
 
   Future<void> _sessions(BuildContext context, WidgetRef ref) async {
-    final session = await ref.read(securityActionsProvider).currentSession();
+    final SessionInfo session;
+    try {
+      session = await ref.read(securityActionsProvider).currentSession();
+    } catch (e, stack) {
+      if (context.mounted) context.showFailure(e, stack);
+      return;
+    }
     if (!context.mounted) return;
     await showModalBottomSheet<void>(
       context: context,

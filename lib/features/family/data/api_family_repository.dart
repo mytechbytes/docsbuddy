@@ -111,6 +111,27 @@ class ApiFamilyRepository implements FamilyRepository {
       });
 
   @override
+  Future<List<Family>> myFamilies() => guardApi(() async {
+        final me = await _client.get('/api/v1/auth/me') as Json;
+        return [
+          for (final t in (me['teams'] as List? ?? const []).cast<Json>())
+            Family(id: t['id'] as String, name: t['name'] as String, ownerId: ''),
+        ];
+      });
+
+  @override
+  Future<void> switchFamily(String familyId) => guardApi(() async {
+        await _client.post('/api/v1/teams/$familyId/switch');
+        _family.use(familyId);
+      });
+
+  @override
+  Future<void> transferOwnership({required String familyId, required String userId}) => guardApi(() async {
+        final member = await _memberOf(familyId, userId);
+        await _client.post('/api/v1/teams/$familyId/ownership', body: {'memberId': member['memberId']});
+      });
+
+  @override
   Future<void> leaveFamily(String familyId) => guardApi(() async {
         try {
           await _client.post('/api/v1/teams/$familyId/leave');

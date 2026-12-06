@@ -1,3 +1,4 @@
+import '../../auth/application/auth_providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/error/app_failure.dart';
@@ -13,7 +14,10 @@ class RoomsController extends AsyncNotifier<List<Location>> {
   CatalogRepository get _repo => ref.read(catalogRepositoryProvider);
 
   @override
-  Future<List<Location>> build() => ref.watch(catalogRepositoryProvider).locations();
+  Future<List<Location>> build() {
+    ref.watch(sessionEpochProvider);
+    return ref.watch(catalogRepositoryProvider).locations();
+  }
 
   Future<void> refresh() async {
     ref.invalidateSelf();

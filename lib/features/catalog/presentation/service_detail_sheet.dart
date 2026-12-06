@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../family/application/family_controller.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/adaptive_layout.dart';
 import '../../documents/application/document_providers.dart';
@@ -110,7 +111,7 @@ class ServiceDetailSheet extends ConsumerWidget {
               DocumentGrid(assetId: reminder.assetId, docs: docs),
             ],
             const SizedBox(height: 18),
-            LayoutBuilder(
+            if (ref.watch(canEditProvider)) LayoutBuilder(
               builder: (context, constraints) {
                 final edit = OutlinedButton.icon(
                   onPressed: () => Navigator.of(context).pop(ServiceAction.edit),

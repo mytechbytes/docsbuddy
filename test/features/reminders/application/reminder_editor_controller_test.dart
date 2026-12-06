@@ -29,7 +29,7 @@ void main() {
   group('ReminderEditorController', () {
     test('saves the service and scopes attachments to it', () async {
       final asset = (await catalog.assets()).first;
-      final reminder = await container.read(reminderEditorControllerProvider.notifier).save(
+      final reminder = (await container.read(reminderEditorControllerProvider.notifier).save(
             assetId: asset.id,
             draft: ReminderDraft(
               kind: ReminderKind.insurance,
@@ -39,7 +39,7 @@ void main() {
               cost: '4,200',
             ),
             attachments: [file('policy.pdf')],
-          );
+          )).value;
 
       expect(reminder.notifyOffsets, [30, 7]);
       expect(reminder.cost, 4200);

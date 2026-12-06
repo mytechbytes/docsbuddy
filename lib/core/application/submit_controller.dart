@@ -24,3 +24,14 @@ abstract class SubmitController extends AsyncNotifier<void> {
     }
   }
 }
+
+/// What a save that also uploads files gives back: the saved thing, and how many of the [uploads] attempted failed.
+/// A failed file does not fail the save (the asset or service exists); the screen says how many were lost, so the
+/// person can add them again.
+class Saved<T> {
+  const Saved(this.value, {this.failedUploads = 0, this.uploads = 0});
+
+  final T value;
+  final int failedUploads;
+  final int uploads;
+}

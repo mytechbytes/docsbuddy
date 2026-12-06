@@ -138,10 +138,10 @@ class ApiCatalogRepository implements CatalogRepository {
       guardApi(() async => itemsOf(await _client.get(await _family.path('/rooms'))).map(_room).toList());
 
   @override
-  Future<List<Reminder>> upcomingReminders({int withinDays = 365}) => guardApi(() async {
-        final until = _now().add(Duration(days: withinDays));
+  Future<List<Reminder>> upcomingReminders({int? withinDays}) => guardApi(() async {
+        final until = withinDays == null ? null : _now().add(Duration(days: withinDays));
         final rows = itemsOf(await _client.get(await _family.path('/reminders'),
-            query: {'status': 'open', 'dueBefore': CatalogMapper.dbDate(until)}));
+            query: {'status': 'open', if (until != null) 'dueBefore': CatalogMapper.dbDate(until)}));
         return rows.map(_reminder).toList();
       });
 

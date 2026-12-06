@@ -137,5 +137,16 @@ abstract class Reminder with _$Reminder {
 }
 
 /// Whole calendar days from [from]'s date to [to]'s date (negative = past).
+///
+/// Counted between the two dates in UTC: local midnights are 23 or 25 hours apart across a clock change, and a day
+/// would then be lost or gained.
 int calendarDaysBetween(DateTime from, DateTime to) =>
-    DateTime(to.year, to.month, to.day).difference(DateTime(from.year, from.month, from.day)).inDays;
+    DateTime.utc(to.year, to.month, to.day).difference(DateTime.utc(from.year, from.month, from.day)).inDays;
+
+/// [date] moved by [months] (negative = earlier), keeping the day of the month unless the new month is shorter, in
+/// which case it is the month's last day (31 Aug + 6 months = 28 Feb, not 3 Mar).
+DateTime addMonthsClamped(DateTime date, int months) {
+  final first = DateTime(date.year, date.month + months);
+  final lastDay = DateTime(first.year, first.month + 1, 0).day;
+  return DateTime(first.year, first.month, date.day < lastDay ? date.day : lastDay);
+}

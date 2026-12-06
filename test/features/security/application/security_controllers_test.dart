@@ -69,10 +69,15 @@ void main() {
       }
     });
 
-    test('turning it off does not prompt', () async {
+    test('turning it off takes the device check too, and a refused check leaves it on', () async {
       final c = make(prefs: const SecurityPrefs(appLock: true));
+      biometrics.result = BiometricResult.canceled;
+      expect(await c.read(securityPrefsProvider.notifier).setAppLock(false), BiometricResult.canceled);
+      expect(c.read(securityPrefsProvider).appLock, isTrue);
+
+      biometrics.result = BiometricResult.success;
       await c.read(securityPrefsProvider.notifier).setAppLock(false);
-      expect(biometrics.prompts, 0);
+      expect(biometrics.prompts, 2);
       expect(c.read(securityPrefsProvider).appLock, isFalse);
     });
 

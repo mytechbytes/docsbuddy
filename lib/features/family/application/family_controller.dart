@@ -1,3 +1,4 @@
+import '../../auth/application/auth_providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/error/app_failure.dart';
@@ -16,7 +17,10 @@ class FamilyController extends AsyncNotifier<FamilyView> {
   FamilyRepository get _repo => ref.read(familyRepositoryProvider);
 
   @override
-  Future<FamilyView> build() => _load(ref.watch(familyRepositoryProvider));
+  Future<FamilyView> build() {
+    ref.watch(sessionEpochProvider);
+    return _load(ref.watch(familyRepositoryProvider));
+  }
 
   Future<FamilyView> _load(FamilyRepository repo) async {
     final family = await repo.currentFamily();
@@ -66,6 +70,20 @@ class FamilyController extends AsyncNotifier<FamilyView> {
     await refresh();
   }
 
+  /// Works in another family of the person's: everything of a family (assets, rooms, reminders) is read again.
+  Future<void> switchTo(Family family) async {
+    if (family.id == state.value?.family?.id) return;
+    await _repo.switchFamily(family.id);
+    _scopeChanged();
+    await refresh();
+  }
+
+  /// Hands the family on to [member] (owner only): they become its owner, the caller an admin.
+  Future<void> makeOwner(FamilyMember member) async {
+    await _repo.transferOwnership(familyId: _family.id, userId: member.userId);
+    await refresh();
+  }
+
   Future<void> removeMember(FamilyMember member) async {
     if (member.userId == _family.ownerId) throw const ValidationFailure("The owner can't be removed.", reason: FailureReason.ownerNotRemovable);
     await _repo.removeMember(familyId: _family.id, userId: member.userId);
@@ -74,3 +92,14 @@ class FamilyController extends AsyncNotifier<FamilyView> {
 }
 
 final familyControllerProvider = AsyncNotifierProvider<FamilyController, FamilyView>(FamilyController.new);
+
+/// Every family the person is in, for the switcher.
+final myFamiliesProvider = FutureProvider<List<Family>>((ref) {
+  ref.watch(sessionEpochProvider);
+  ref.watch(familyScopeProvider);
+  return ref.watch(familyRepositoryProvider).myFamilies();
+});
+
+/// Whether the signed-in person may add, change or remove the family's assets, services and documents. A viewer may
+/// not; until the members are loaded it is true, and the server refuses what is not allowed.
+final canEditProvider = Provider<bool>((ref) => ref.watch(familyControllerProvider).value?.canEdit ?? true);

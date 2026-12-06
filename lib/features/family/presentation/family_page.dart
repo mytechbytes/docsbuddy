@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/widgets/confirm_dialog.dart';
+import '../../../core/widgets/text_prompt.dart';
 import '../../../core/widgets/loader.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/feedback.dart';
@@ -27,6 +29,15 @@ class FamilyPage extends ConsumerWidget {
         elevation: 0,
         title: Text(context.l10n.commonFamily, style: TextStyle(fontWeight: FontWeight.w800, color: context.palette.text)),
         iconTheme: IconThemeData(color: context.palette.text),
+        actions: [
+          // More than one family: a way to work in another, and to start or join one.
+          if ((ref.watch(myFamiliesProvider).value?.length ?? 0) > 1)
+            IconButton(
+              tooltip: context.l10n.familySwitch,
+              icon: const Icon(Icons.swap_horiz),
+              onPressed: () => _switchSheet(context, ref),
+            ),
+        ],
       ),
       body: RefreshIndicator(
         onRefresh: () => ref.read(familyControllerProvider.notifier).refresh(),
@@ -49,6 +60,7 @@ class FamilyPage extends ConsumerWidget {
                   onLeave: () => _leave(context, ref),
                   onChangeRole: (m) => _changeRole(context, ref, m),
                   onRemove: (m) => _removeMember(context, ref, m),
+                  onMakeOwner: (m) => _makeOwner(context, ref, m),
                 ),
         ),
       ),
@@ -56,43 +68,23 @@ class FamilyPage extends ConsumerWidget {
   }
 
   Future<void> _createDialog(BuildContext context, WidgetRef ref) async {
-    final controller = TextEditingController();
-    final name = await showDialog<String>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(context.l10n.familyCreateTitle),
-        content: TextField(
-          controller: controller,
-          autofocus: true,
-          decoration: InputDecoration(hintText: context.l10n.familyNameHint),
-        ),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: Text(context.l10n.commonCancel)),
-          FilledButton(onPressed: () => Navigator.pop(ctx, controller.text), child: Text(context.l10n.commonCreate)),
-        ],
-      ),
+    final name = await showTextPrompt(
+      context,
+      title: context.l10n.familyCreateTitle,
+      confirmLabel: context.l10n.commonCreate,
+      hint: context.l10n.familyNameHint,
     );
     if (name == null || name.trim().isEmpty || !context.mounted) return;
     await runAction(context, () => _family(ref).createFamily(name), loading: context.l10n.loadingCreatingFamily);
   }
 
   Future<void> _joinDialog(BuildContext context, WidgetRef ref) async {
-    final controller = TextEditingController();
-    final code = await showDialog<String>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(context.l10n.familyJoinTitle),
-        content: TextField(
-          controller: controller,
-          autofocus: true,
-          textCapitalization: TextCapitalization.characters,
-          decoration: InputDecoration(hintText: context.l10n.familyInviteCodeHint),
-        ),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: Text(context.l10n.commonCancel)),
-          FilledButton(onPressed: () => Navigator.pop(ctx, controller.text), child: Text(context.l10n.familyJoin)),
-        ],
-      ),
+    final code = await showTextPrompt(
+      context,
+      title: context.l10n.familyJoinTitle,
+      confirmLabel: context.l10n.familyJoin,
+      hint: context.l10n.familyInviteCodeHint,
+      capitalization: TextCapitalization.characters,
     );
     if (code == null || code.trim().isEmpty || !context.mounted) return;
     await runAction(
@@ -150,6 +142,50 @@ class FamilyPage extends ConsumerWidget {
     );
     if (role == null || !context.mounted) return;
     await runAction(context, () => _family(ref).changeRole(member, role), loading: context.l10n.loadingUpdatingRole);
+  }
+
+  Future<void> _switchSheet(BuildContext context, WidgetRef ref) async {
+    final families = ref.read(myFamiliesProvider).value ?? const <Family>[];
+    final activeId = ref.read(familyControllerProvider).value?.family?.id;
+    final picked = await showModalBottomSheet<Family>(
+      context: context,
+      backgroundColor: context.palette.surface,
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
+      builder: (ctx) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 16, 20, 4),
+              child: Text(context.l10n.familySwitchTitle,
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: context.palette.text)),
+            ),
+            for (final f in families)
+              ListTile(
+                leading: Icon(Icons.home_outlined, color: context.palette.text),
+                title: Text(f.name, style: TextStyle(fontWeight: FontWeight.w600, color: context.palette.text)),
+                trailing: f.id == activeId ? Icon(Icons.check, color: context.palette.success) : null,
+                onTap: () => Navigator.pop(ctx, f),
+              ),
+          ],
+        ),
+      ),
+    );
+    if (picked == null || !context.mounted) return;
+    await runAction(context, () => _family(ref).switchTo(picked), loading: context.l10n.loadingSwitchingFamily);
+  }
+
+  Future<void> _makeOwner(BuildContext context, WidgetRef ref, FamilyMember member) async {
+    final sure = await confirmDialog(
+      context,
+      title: context.l10n.familyMakeOwnerTitle,
+      message: context.l10n.familyMakeOwnerMessage(member.displayName),
+      action: context.l10n.familyMakeOwner,
+      color: context.palette.accent,
+    );
+    if (!sure || !context.mounted) return;
+    await runAction(context, () => _family(ref).makeOwner(member), loading: context.l10n.loadingTransferringOwnership);
   }
 
   Future<void> _removeMember(BuildContext context, WidgetRef ref, FamilyMember member) async {

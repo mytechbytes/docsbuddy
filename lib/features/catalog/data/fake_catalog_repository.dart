@@ -130,9 +130,9 @@ class FakeCatalogRepository implements CatalogRepository {
   }
 
   @override
-  Future<List<Reminder>> upcomingReminders({int withinDays = 365}) async {
+  Future<List<Reminder>> upcomingReminders({int? withinDays}) async {
     await _delay();
-    return _sorted.where((r) => r.daysLeft <= withinDays).toList();
+    return _sorted.where((r) => withinDays == null || r.daysLeft <= withinDays).toList();
   }
 
   @override
@@ -198,7 +198,8 @@ class FakeCatalogRepository implements CatalogRepository {
       category: cat?.kindGroup ?? input.category,
       categoryId: input.categoryId ?? a.categoryId,
       categoryName: cat?.name ?? input.typeName ?? a.categoryName,
-      locationName: loc != null && loc.isNotEmpty ? loc : a.locationName,
+      // Editing is a full rewrite: no room chosen means none (the room the asset had is dropped).
+      locationName: loc != null && loc.isNotEmpty ? loc : null,
       brand: input.brand,
       model: input.model,
       serialNo: input.serialNo,

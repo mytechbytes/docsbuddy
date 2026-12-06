@@ -98,6 +98,25 @@ void accountFlows() {
       await ui.tapText(l.familyRemove);
       expect(find.text('Rohan Kumar'), findsNothing);
     }, create: () => E2EApp(family: family));
+
+    final handOver = SeededFamily();
+    appTest('an owner hands the family on, and can switch to another family', (tester, app) async {
+      final ui = await app.launchSignedIn(tester);
+      final l = ui.l;
+      await ui.tab(AppTab.family);
+
+      await ui.tap(_memberMenu('Rohan Kumar'));
+      await ui.tapText(l.familyMakeOwner);
+      expect(find.text(l.familyMakeOwnerTitle), findsOneWidget);
+      await ui.tap(find.widgetWithText(TextButton, l.familyMakeOwner));
+      expect(handOver.handedOn, ['u2']);
+      expect(handOver.people.singleWhere((m) => m.userId == 'u2').role, FamilyRole.owner);
+      expect(handOver.people.singleWhere((m) => m.userId == 'me').role, FamilyRole.admin);
+
+      await ui.tap(find.byTooltip(l.familySwitch));
+      await ui.tapText('Mehta Family');
+      expect(handOver.switchedTo, 'fam2');
+    }, create: () => E2EApp(family: handOver));
   });
 
   group('profile', () {
@@ -116,6 +135,24 @@ void accountFlows() {
       expect((await app.query(tester, app.profile.get)).avatarUrl, isNotNull);
 
       await ui.tapText(l.commonSignOut);
+      expect(ui.location, AppRoutes.signIn);
+    });
+
+    appTest('deleting the account asks twice, then signs out', (tester, app) async {
+      final ui = await app.launchSignedIn(tester);
+      final l = ui.l;
+      await ui.tab(AppTab.settings);
+      await ui.tapText(l.settingsPersonalInfo);
+
+      await ui.tapText(l.profileDeleteAccount);
+      expect(find.text(l.profileDeleteAccountTitle), findsOneWidget);
+      await ui.tap(find.widgetWithText(TextButton, l.commonCancel));
+      expect(ui.location, AppRoutes.profile, reason: 'cancelled: nothing happened');
+
+      await ui.tapText(l.profileDeleteAccount);
+      await ui.tap(find.widgetWithText(TextButton, l.commonDelete));
+      await ui.enter(ui.field(l.securityPasswordLabel), testPassword);
+      await ui.tapText(l.commonContinue);
       expect(ui.location, AppRoutes.signIn);
     });
   });

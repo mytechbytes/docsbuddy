@@ -1,3 +1,4 @@
+import '../../auth/application/auth_providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/logging/app_logger.dart';
@@ -13,29 +14,36 @@ final catalogRepositoryProvider = Provider<CatalogRepository>(
   (ref) => throw UnimplementedError('catalogRepositoryProvider must be overridden'),
 );
 
+/// The repository, read again when somebody else signs in ([sessionEpochProvider]).
+CatalogRepository _catalog(Ref ref) {
+  ref.watch(sessionEpochProvider);
+  return ref.watch(catalogRepositoryProvider);
+}
+
+
 // ── Queries ──
 
 final upcomingRemindersProvider = FutureProvider<List<Reminder>>((ref) {
-  return ref.watch(catalogRepositoryProvider).upcomingReminders();
+  return _catalog(ref).upcomingReminders();
 });
 
 final assetsProvider = FutureProvider<List<Asset>>((ref) {
-  return ref.watch(catalogRepositoryProvider).assets();
+  return _catalog(ref).assets();
 });
 
 final assetProvider = FutureProvider.family<Asset, String>((ref, id) {
-  return ref.watch(catalogRepositoryProvider).asset(id);
+  return _catalog(ref).asset(id);
 });
 
 final assetRemindersProvider = FutureProvider.family<List<Reminder>, String>((ref, assetId) {
-  return ref.watch(catalogRepositoryProvider).remindersFor(assetId);
+  return _catalog(ref).remindersFor(assetId);
 });
 
 /// The appliance/vehicle type catalog (specific types only). Falls back to the built-in common types when the
 /// backend catalog is empty or unreachable, so the picker is never blank.
 final categoriesProvider = FutureProvider<List<AssetCategory>>((ref) async {
   try {
-    final all = await ref.watch(catalogRepositoryProvider).categories();
+    final all = await _catalog(ref).categories();
     final specific = all.where((c) => !c.isGeneric).toList();
     if (specific.isNotEmpty) return specific;
   } catch (e, st) {
@@ -47,7 +55,7 @@ final categoriesProvider = FutureProvider<List<AssetCategory>>((ref) async {
 /// Displayable URL for a stored image reference (signed for bucket paths),
 /// cached per reference so list rows don't re-sign on every rebuild.
 final assetImageUrlProvider = FutureProvider.family<String?, String>((ref, imageRef) {
-  return ref.watch(catalogRepositoryProvider).resolveImageUrl(imageRef);
+  return _catalog(ref).resolveImageUrl(imageRef);
 });
 
 // ── Derived read models ──
@@ -87,11 +95,15 @@ final assetServicesProvider =
 typedef RoomDetail = ({Location room, List<({Asset asset, List<Reminder> reminders})> appliances});
 
 final roomDetailProvider = FutureProvider.family<RoomDetail?, String>((ref, locationId) async {
-  final (rooms, assets, reminders) = await (
+  // A list, not a record: see `dashboardViewProvider`.
+  final loaded = await Future.wait<Object>([
     ref.watch(locationsProvider.future),
     ref.watch(assetsProvider.future),
     ref.watch(upcomingRemindersProvider.future),
-  ).wait;
+  ]);
+  final rooms = loaded[0] as List<Location>;
+  final assets = loaded[1] as List<Asset>;
+  final reminders = loaded[2] as List<Reminder>;
   final room = rooms.where((l) => l.id == locationId).firstOrNull;
   if (room == null) return null;
   return (

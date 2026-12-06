@@ -37,7 +37,7 @@ class UnreachableCatalog implements CatalogRepository {
   final Outage outage;
 
   @override
-  Future<List<Reminder>> upcomingReminders({int withinDays = 365}) => _unreachable(outage);
+  Future<List<Reminder>> upcomingReminders({int? withinDays}) => _unreachable(outage);
 
   @override
   Future<List<Asset>> assets() => _unreachable(outage);
@@ -138,6 +138,15 @@ class UnreachableFamily implements FamilyRepository {
 
   @override
   Future<void> leaveFamily(String familyId) => _unreachable(outage);
+
+  @override
+  Future<List<Family>> myFamilies() => _unreachable(outage);
+
+  @override
+  Future<void> switchFamily(String familyId) => _unreachable(outage);
+
+  @override
+  Future<void> transferOwnership({required String familyId, required String userId}) => _unreachable(outage);
 }
 
 class UnreachableDocuments implements DocumentRepository {
@@ -186,6 +195,9 @@ class UnreachableProfile implements ProfileRepository {
   @override
   Future<Profile> setAvatar({required Uint8List bytes, required String fileName, required String mimeType}) =>
       _unreachable(outage);
+
+  @override
+  Future<void> deleteAccount({required String currentPassword}) => _unreachable(outage);
 
   /// Fire-and-forget in the controller (`unawaited`), so it must never fail.
   @override

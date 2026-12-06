@@ -40,8 +40,18 @@ class AuthController extends AsyncNotifier<void> {
   /// [acceptedTerms] must be true — the sign-up form's checkbox.
   Future<bool> signUp(String name, String email, String password, {required bool acceptedTerms}) => _run(() {
         if (!acceptedTerms) throw const ValidationFailure('Please accept the Terms to continue.', reason: FailureReason.termsRequired);
-        return _repo.signUp(name: name.trim(), email: email.trim(), password: password);
+        return _signUpAllowingConfirmation(name.trim(), email.trim(), password);
       });
+
+  /// A server that wants the address confirmed first makes the account but gives no session; that is not a failure
+  /// of the sign-up, and the page tells the person to check their email.
+  Future<void> _signUpAllowingConfirmation(String name, String email, String password) async {
+    try {
+      await _repo.signUp(name: name, email: email, password: password);
+    } on AuthFailure catch (e) {
+      if (e.reason != FailureReason.emailNotConfirmed) rethrow;
+    }
+  }
 
   Future<bool> google() => _run(_repo.signInWithGoogle);
 
@@ -51,14 +61,23 @@ class AuthController extends AsyncNotifier<void> {
 
   Future<bool> sendResetCode(String email) => _run(() => _repo.sendPasswordResetCode(email.trim()));
 
-  Future<bool> verifyResetCode(String email, String token) =>
-      _run(() => _repo.verifyResetCode(email: email.trim(), token: token.trim()));
+  Future<bool> verifyResetCode(String email, String token) async {
+    // Before the call: the session a backend may give for a verified code must not take the person to the dashboard.
+    ref.read(passwordRecoveryProvider.notifier).begin();
+    final ok = await _run(() => _repo.verifyResetCode(email: email.trim(), token: token.trim()));
+    if (!ok && ref.mounted) ref.read(passwordRecoveryProvider.notifier).end();
+    return ok;
+  }
 
   /// Validates against the reset rules before calling the backend.
-  Future<bool> resetPassword(String password, String confirmation) => _run(() {
-        validateResetPassword(password, confirmation);
-        return _repo.updatePassword(password);
-      });
+  Future<bool> resetPassword(String password, String confirmation) async {
+    final ok = await _run(() {
+      validateResetPassword(password, confirmation);
+      return _repo.updatePassword(password);
+    });
+    if (ok && ref.mounted) ref.read(passwordRecoveryProvider.notifier).end();
+    return ok;
+  }
 
   Future<bool> signOut() => _run(_repo.signOut);
 }

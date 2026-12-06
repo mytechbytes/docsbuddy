@@ -81,6 +81,12 @@ class FakeAuthRepository implements AuthRepository {
   }
 
   @override
+  Future<void> changePassword({required String current, required String fresh}) async {
+    await _delay();
+    if (fresh.length < 8) throw const AuthFailure('Password must be at least 8 characters.');
+  }
+
+  @override
   Future<void> signOut() async {
     await _delay();
     _setSignedIn(false);

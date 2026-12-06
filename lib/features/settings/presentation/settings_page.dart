@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kReleaseMode;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -33,7 +34,10 @@ class SettingsPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final profile = ref.watch(profileProvider).value;
-    final prefs = ref.watch(notificationPrefsProvider).value ?? const NotificationPrefs();
+    final prefsState = ref.watch(notificationPrefsProvider);
+    final prefs = prefsState.value ?? const NotificationPrefs();
+    // Defaults are not shown as if they were the saved choices: a failed load is said so, with a way to try again.
+    final prefsFailed = prefsState.hasError && !prefsState.hasValue;
     final members = ref.watch(familyControllerProvider).value?.members ?? const [];
 
     void setChannel(NotificationChannel channel, bool enabled) =>
@@ -81,6 +85,16 @@ class SettingsPage extends ConsumerWidget {
             const AppLockToggleRow(),
           ]),
           SectionLabel(context.l10n.commonNotifications),
+          if (prefsFailed)
+            SettingsCard(children: [
+              SettingsRow(
+                icon: Icons.error_outline,
+                title: context.l10n.settingsPrefsLoadFailed,
+                onTap: () => ref.invalidate(notificationPrefsProvider),
+                trailing: Text(context.l10n.commonRetry, style: TextStyle(fontWeight: FontWeight.w700, color: context.palette.accent)),
+              ),
+            ])
+          else
           SettingsCard(children: [
             // Off until their backend is deployed (core/features/app_feature.dart).
             FeatureToggleRow(
@@ -140,11 +154,13 @@ class SettingsPage extends ConsumerWidget {
               onTap: () => pickLanguage(context, ref),
               trailing: SettingsValue(languageLabel(context, ref.watch(languageProvider))),
             ),
-            SettingsRow(
-              icon: Icons.cloud_outlined,
-              title: context.l10n.settingsBackend,
-              trailing: SettingsValue(ref.watch(backendLabelProvider)),
-            ),
+            // Developer rows: not in a build that goes to people.
+            if (!kReleaseMode)
+              SettingsRow(
+                icon: Icons.cloud_outlined,
+                title: context.l10n.settingsBackend,
+                trailing: SettingsValue(ref.watch(backendLabelProvider)),
+              ),
             SettingsRow(
               icon: Icons.notification_add_outlined,
               title: context.l10n.settingsTestNotification,
@@ -158,12 +174,13 @@ class SettingsPage extends ConsumerWidget {
               },
               trailing: Icon(Icons.chevron_right, color: context.palette.textMuted),
             ),
-            SettingsRow(
-              icon: Icons.checklist_outlined,
-              title: context.l10n.settingsRoadmap,
-              onTap: () => context.push(AppRoutes.roadmap),
-              trailing: Icon(Icons.chevron_right, color: context.palette.textMuted),
-            ),
+            if (!kReleaseMode)
+              SettingsRow(
+                icon: Icons.checklist_outlined,
+                title: context.l10n.settingsRoadmap,
+                onTap: () => context.push(AppRoutes.roadmap),
+                trailing: Icon(Icons.chevron_right, color: context.palette.textMuted),
+              ),
             SettingsRow(
               icon: Icons.replay_outlined,
               title: context.l10n.settingsReplayOnboarding,

@@ -28,6 +28,15 @@
   "authCreateAccountCta": "Create Account",
   "authHaveAccountLead": "Already have an account? ",
   "authTermsOfService": "Terms of Service",
+  "authCheckEmailToConfirm": "Account created. Check your email to confirm your address, then sign in.",
+  "passwordHintStart": "Use 8+ chars with a number and symbol.",
+  "passwordHintFair": "Fair — add an uppercase letter or symbol.",
+  "passwordHintStrong": "Strong — keep going for excellent.",
+  "passwordHintExcellent": "Excellent password.",
+  "passwordStrengthWeak": "Weak",
+  "passwordStrengthFair": "Fair",
+  "passwordStrengthGood": "Good",
+  "passwordStrengthExcellent": "Excellent",
   "authPrivacyPolicy": "Privacy Policy",
   "authForgotSendCode": "Send Verification Code",
   "authRememberLead": "Remember it? ",
@@ -69,6 +78,7 @@
   "settingsSectionApp": "App",
   "settingsBackend": "Backend",
   "settingsTestNotification": "Send test notification",
+  "settingsPrefsLoadFailed": "Couldn’t load your notification settings.",
   "settingsTestNotificationSent": "Sent a test notification.",
   "settingsNotificationsBlocked": "Notifications are blocked in system settings.",
   "settingsRoadmap": "Roadmap",
@@ -95,6 +105,8 @@
   "errorUnknown": "Something went wrong. Please try again.",
   "errorNotSignedIn": "You’re signed out. Please sign in again.",
   "errorNameRequired": "Please enter a name.",
+  "errorAmountInvalid": "Enter the amount as a number, such as 4200.50.",
+  "errorMediaAccessDenied": "DocsBuddy can’t use the camera or photos. Allow access in your phone’s Settings, then try again.",
   "errorRoomNameRequired": "Please name the room.",
   "errorFamilyNameRequired": "Please enter a family name.",
   "errorInviteCodeInvalid": "Enter a valid invite code.",
@@ -138,6 +150,14 @@
   "commonNoMatches": "No matches.",
   "commonCreate": "Create",
   "commonRetry": "Retry",
+  "discardTitle": "Discard what you typed?",
+  "discardMessage": "Leaving now means the details you entered are lost.",
+  "discardAction": "Discard",
+  "mediaTakePhoto": "Take photo",
+  "mediaChooseFromGallery": "Choose from gallery",
+  "mediaBrowseFiles": "Browse files",
+  "mediaScanWithCamera": "Scan with camera",
+  "mediaPhotosFromGallery": "Photos from gallery",
   "commonView": "View",
   "commonShare": "Share",
   "commonApply": "Apply",
@@ -332,6 +352,15 @@
   },
   "catalogDeleteAssetTitle": "Delete asset?",
   "catalogDeleteAssetMessage": "“{name}” and all its reminders and documents will be removed. This can't be undone.",
+  "docsDeleteTitle": "Delete document?",
+  "docsDeleteMessage": "“{name}” will be removed. This can't be undone.",
+  "@docsDeleteMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "@catalogDeleteAssetMessage": {
     "placeholders": {
       "name": {
@@ -479,6 +508,20 @@
   "familyCall": "Call",
   "familyWhatsapp": "WhatsApp",
   "familyChangeRole": "Change role",
+  "familySwitch": "Switch family",
+  "familySwitchTitle": "Your families",
+  "familyMakeOwner": "Make owner",
+  "familyMakeOwnerTitle": "Hand over ownership?",
+  "familyMakeOwnerMessage": "{name} becomes the owner of this family, and you stay on as an admin.",
+  "@familyMakeOwnerMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "loadingTransferringOwnership": "Handing over ownership…",
+  "loadingSwitchingFamily": "Switching family…",
   "familyRemoveFromFamily": "Remove from family",
   "familyInviteTitle": "Invite a member",
   "familyInviteBody": "Share this code. They can join as {role}. Expires in 7 days.",
@@ -507,9 +550,13 @@
   "profileVerified": "Verified",
   "profileEditInfo": "Edit personal info",
   "profileNotificationPrefs": "Notification preferences",
+  "profileDeleteAccount": "Delete account",
+  "profileDeleteAccountTitle": "Delete your account?",
+  "profileDeleteAccountMessage": "Your account is deleted for good. If you own a family with other people in it, hand it on to one of them first. This can’t be undone.",
+  "loadingDeletingAccount": "Deleting your account…",
   "profileManagedInSettings": "Managed in Settings",
   "profileDisplayName": "Display name",
-  "profilePhone": "Phone (for WhatsApp reminders)",
+  "profilePhone": "Phone number",
   "profileDocuments": "Documents",
   "profileInvite": "Invite",
   "reminderAddTitle": "Add Reminder",
@@ -643,7 +690,7 @@
   "onboardingBody2": "Vehicles, appliances, electronics, even documents — organised by room and category.",
   "onboardingEyebrow3": "Stay ahead",
   "onboardingTitle3": "Smart reminders, weeks ahead",
-  "onboardingBody3": "Configure 60 / 30 / 7 / 1-day alerts. Push, email or WhatsApp — your choice.",
+  "onboardingBody3": "Choose when to be reminded: 60, 30, 7 or 1 day ahead, as a notification on your phone.",
   "onboardingEyebrow4": "Together",
   "onboardingTitle4": "Keep the whole family in sync",
   "onboardingBody4": "Invite up to 8 members. Everyone gets reminded, anyone can update — no more single point of failure.",
@@ -801,6 +848,7 @@
   },
   "lockPromptUnlock": "Unlock DocsBuddy",
   "lockPromptEnable": "Confirm to turn on app lock",
+  "lockPromptDisable": "Confirm to turn off app lock",
   "lockToggleFace": "Lock with Face ID",
   "lockToggleFingerprint": "Lock with fingerprint",
   "lockToggleFaceOrFingerprint": "Lock with Face ID or fingerprint",

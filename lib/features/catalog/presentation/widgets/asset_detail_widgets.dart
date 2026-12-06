@@ -290,7 +290,8 @@ class ServiceRow extends StatelessWidget {
   const ServiceRow({super.key, required this.reminder, required this.onTap, required this.onAction});
   final Reminder reminder;
   final VoidCallback onTap;
-  final ValueChanged<ServiceAction> onAction;
+  /// Null when the person may only look (a viewer): there is no menu.
+  final ValueChanged<ServiceAction>? onAction;
 
   /// Narrowest (at the default font size) that keeps the text, the day pill and
   /// the menu on one row; below it the pill moves under the text.
@@ -342,7 +343,9 @@ class ServiceRow extends StatelessWidget {
           ],
         );
 
-    final menu = PopupMenuButton<ServiceAction>(
+    final menu = onAction == null
+        ? const SizedBox(width: 8)
+        : PopupMenuButton<ServiceAction>(
       padding: EdgeInsets.zero,
       icon: Icon(Icons.more_vert, size: 18, color: context.palette.textMuted),
       onSelected: onAction,

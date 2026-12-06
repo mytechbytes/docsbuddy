@@ -25,6 +25,9 @@ abstract final class Env {
 
   static bool get hasApi => apiBaseUrl.isNotEmpty;
 
+  /// Whether `BACKEND` was given, as opposed to being chosen by the absence of a server address.
+  static bool get backendWasChosen => _backend.isNotEmpty;
+
   static BackendKind get backend =>
       BackendKind.values.asNameMap()[_backend] ?? (hasApi ? BackendKind.api : BackendKind.fake);
 

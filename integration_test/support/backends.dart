@@ -35,10 +35,14 @@ class AccountAuth extends FakeAuthRepository {
   }
 
   @override
-  Future<void> updatePassword(String newPassword) async {
-    await super.updatePassword(newPassword);
-    password = newPassword;
-    passwordChanges.add(newPassword);
+  Future<void> changePassword({required String current, required String fresh}) async {
+    if (current != password) {
+      await Future<void>.delayed(const Duration(milliseconds: 300));
+      throw const AuthFailure('Invalid login credentials', reason: FailureReason.invalidCredentials);
+    }
+    await super.changePassword(current: current, fresh: fresh);
+    password = fresh;
+    passwordChanges.add(fresh);
   }
 }
 
@@ -74,7 +78,7 @@ class PerAccountCatalog implements CatalogRepository {
   @override
   Future<List<AssetCategory>> categories() => _mine.categories();
   @override
-  Future<List<Reminder>> upcomingReminders({int withinDays = 365}) => _mine.upcomingReminders(withinDays: withinDays);
+  Future<List<Reminder>> upcomingReminders({int? withinDays}) => _mine.upcomingReminders(withinDays: withinDays);
   @override
   Future<List<Asset>> assets() => _mine.assets();
   @override
@@ -135,7 +139,7 @@ class FlakyCatalog extends FakeCatalogRepository {
   }
 
   @override
-  Future<List<Reminder>> upcomingReminders({int withinDays = 365}) async {
+  Future<List<Reminder>> upcomingReminders({int? withinDays}) async {
     _read();
     return super.upcomingReminders(withinDays: withinDays);
   }
@@ -233,6 +237,30 @@ class SeededFamily implements FamilyRepository {
     await _delay();
     final i = people.indexWhere((m) => m.userId == userId);
     people[i] = people[i].copyWith(role: role);
+  }
+
+  @override
+  Future<List<Family>> myFamilies() async => [_current, const Family(id: 'fam2', name: 'Mehta Family', ownerId: 'x')];
+
+  /// The family the app was last switched to.
+  String? switchedTo;
+
+  @override
+  Future<void> switchFamily(String familyId) async {
+    await _delay();
+    switchedTo = familyId;
+  }
+
+  final handedOn = <String>[];
+
+  @override
+  Future<void> transferOwnership({required String familyId, required String userId}) async {
+    await _delay();
+    handedOn.add(userId);
+    final me = people.indexWhere((m) => m.userId == 'me');
+    people[me] = people[me].copyWith(role: FamilyRole.admin);
+    final to = people.indexWhere((m) => m.userId == userId);
+    people[to] = people[to].copyWith(role: FamilyRole.owner);
   }
 
   @override

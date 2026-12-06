@@ -1,3 +1,4 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart' show Ref;
 import 'package:flutter_riverpod/misc.dart';
 
 import '../core/providers/core_providers.dart';
@@ -42,12 +43,35 @@ List<Override> backendOverrides(BackendModule backend) => [
       catalogRepositoryProvider.overrideWith((ref) {
         // Family-scoped data: rebuild when membership changes (create/join/leave).
         ref.watch(familyScopeProvider);
+        _watchSession(ref);
         return backend.createCatalogRepository();
       }),
-      documentRepositoryProvider.overrideWith((ref) => backend.createDocumentRepository()),
-      familyRepositoryProvider.overrideWith((ref) => backend.createFamilyRepository()),
-      profileRepositoryProvider.overrideWith((ref) => backend.createProfileRepository()),
-      securityRepositoryProvider.overrideWith((ref) => backend.createSecurityRepository()),
-      notificationPrefsRepositoryProvider.overrideWith((ref) => backend.createNotificationPrefsRepository()),
-      deviceRepositoryProvider.overrideWith((ref) => backend.createDeviceRepository()),
+      documentRepositoryProvider.overrideWith((ref) {
+        _watchSession(ref);
+        return backend.createDocumentRepository();
+      }),
+      familyRepositoryProvider.overrideWith((ref) {
+        _watchSession(ref);
+        return backend.createFamilyRepository();
+      }),
+      profileRepositoryProvider.overrideWith((ref) {
+        _watchSession(ref);
+        return backend.createProfileRepository();
+      }),
+      securityRepositoryProvider.overrideWith((ref) {
+        _watchSession(ref);
+        return backend.createSecurityRepository();
+      }),
+      notificationPrefsRepositoryProvider.overrideWith((ref) {
+        _watchSession(ref);
+        return backend.createNotificationPrefsRepository();
+      }),
+      deviceRepositoryProvider.overrideWith((ref) {
+        _watchSession(ref);
+        return backend.createDeviceRepository();
+      }),
     ];
+
+/// Everything of one person's is rebuilt when somebody signs in or out ([sessionEpochProvider]): the next person on the phone must not meet the last one's data, or their cached answers (a two-factor check
+/// that was "not needed", a family, a push registration).
+void _watchSession(Ref ref) => ref.watch(sessionEpochProvider);

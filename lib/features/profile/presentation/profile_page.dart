@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/widgets/error_view.dart';
 import '../../../core/widgets/loader.dart';
 import '../../../core/media/media_picker.dart';
 import '../../../core/error/app_failure.dart';
@@ -11,6 +12,9 @@ import '../../../core/widgets/app_text_field.dart';
 import '../../../core/widgets/buttons.dart';
 import '../../../core/widgets/feedback.dart';
 import '../../../core/widgets/settings_list.dart';
+import '../../security/presentation/widgets/proof_dialog.dart';
+import '../../shell/application/shell_tab.dart';
+import '../../../core/widgets/confirm_dialog.dart';
 import '../../auth/application/auth_controller.dart';
 import '../../catalog/presentation/widgets/catalog_widgets.dart';
 import '../../family/application/family_controller.dart';
@@ -40,7 +44,7 @@ class ProfilePage extends ConsumerWidget {
       ),
       body: profile.when(
         loading: () => LoadingView(message: context.l10n.loadingProfile),
-        error: (e, _) => Center(child: Text(context.failureText(e))),
+        error: (e, _) => ErrorView(message: context.failureText(e), onRetry: () => ref.invalidate(profileProvider)),
         data: (p) => ListView(
           padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
           children: [
@@ -89,7 +93,11 @@ class ProfilePage extends ConsumerWidget {
               _MenuRow(
                 icon: Icons.notifications_none,
                 title: context.l10n.profileNotificationPrefs,
-                onTap: () => context.pop(), // managed on the Settings tab
+                onTap: () {
+                  // Managed on the Settings tab: go there, whatever screen this was opened from.
+                  ref.read(shellTabProvider.notifier).show(ShellTab.settings);
+                  context.go(AppRoutes.dashboard);
+                },
                 subtitle: context.l10n.profileManagedInSettings,
               ),
             ]),
@@ -108,11 +116,36 @@ class ProfilePage extends ConsumerWidget {
                   if (ok && context.mounted) context.go(AppRoutes.signIn);
                 },
               ),
+              _MenuRow(
+                icon: Icons.delete_forever_outlined,
+                title: context.l10n.profileDeleteAccount,
+                danger: true,
+                onTap: () => _deleteAccount(context, ref),
+              ),
             ]),
           ],
         ),
       ),
     );
+  }
+
+  /// Both stores require that an account can be deleted from inside the app: it asks, then asks for the password.
+  Future<void> _deleteAccount(BuildContext context, WidgetRef ref) async {
+    final sure = await confirmDialog(
+      context,
+      title: context.l10n.profileDeleteAccountTitle,
+      message: context.l10n.profileDeleteAccountMessage,
+      action: context.l10n.commonDelete,
+    );
+    if (!sure || !context.mounted) return;
+    final proof = await askForProof(context);
+    if (proof == null || !context.mounted) return;
+    final ok = await runAction(
+      context,
+      () => ref.read(profileProvider.notifier).deleteAccount(proof.password),
+      loading: context.l10n.loadingDeletingAccount,
+    );
+    if (ok && context.mounted) context.go(AppRoutes.signIn);
   }
 
   Future<void> _changeAvatar(BuildContext context, WidgetRef ref) async {
@@ -125,64 +158,81 @@ class ProfilePage extends ConsumerWidget {
     );
   }
 
-  Future<void> _editInfo(BuildContext context, WidgetRef ref, Profile p) async {
-    final name = TextEditingController(text: p.displayName);
-    final phone = TextEditingController(text: p.phone ?? '');
-    String? phoneError;
-    await showModalBottomSheet<bool>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: context.palette.surface,
-      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
-      builder: (context) => StatefulBuilder(
-        builder: (context, setSheetState) => Padding(
-          padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
-          child: SafeArea(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(20, 20, 20, 20),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(context.l10n.profileEditInfo,
-                      style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: context.palette.text)),
-                  const SizedBox(height: 16),
-                  AppTextField(label: context.l10n.profileDisplayName, controller: name, icon: Icons.person_outline),
-                  const SizedBox(height: 12),
-                  AppTextField(
-                      label: context.l10n.profilePhone,
-                      controller: phone,
-                      icon: Icons.phone_outlined,
-                      hint: '+91 9812345678',
-                      keyboardType: TextInputType.phone,
-                      errorText: phoneError),
-                  const SizedBox(height: 18),
-                  PrimaryButton(
-                    label: context.l10n.commonSave,
-                    onPressed: () async {
-                      try {
-                        await withLoader(
-                          context,
-                          context.l10n.loadingSavingProfile,
-                          () => ref.read(profileProvider.notifier).updateInfo(displayName: name.text, phone: phone.text),
-                        );
-                        if (context.mounted) Navigator.of(context).pop(true);
-                      } on ValidationFailure catch (e) {
-                        setSheetState(() => phoneError = e.message);
-                      } catch (e, stack) {
-                        if (context.mounted) context.showFailure(e, stack);
-                      }
-                    },
-                  ),
-                ],
-              ),
-            ),
+  Future<void> _editInfo(BuildContext context, WidgetRef ref, Profile p) => showModalBottomSheet<bool>(
+        context: context,
+        isScrollControlled: true,
+        backgroundColor: context.palette.surface,
+        shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
+        builder: (_) => _EditInfoSheet(profile: p),
+      );
+}
+
+/// The edit sheet owns its text controllers, so they live as long as the sheet's closing animation.
+class _EditInfoSheet extends ConsumerStatefulWidget {
+  const _EditInfoSheet({required this.profile});
+  final Profile profile;
+
+  @override
+  ConsumerState<_EditInfoSheet> createState() => _EditInfoSheetState();
+}
+
+class _EditInfoSheetState extends ConsumerState<_EditInfoSheet> {
+  late final TextEditingController _name = TextEditingController(text: widget.profile.displayName);
+  late final TextEditingController _phone = TextEditingController(text: widget.profile.phone ?? '');
+  String? _phoneError;
+
+  @override
+  void dispose() {
+    _name.dispose();
+    _phone.dispose();
+    super.dispose();
+  }
+
+  Future<void> _save() async {
+    try {
+      await withLoader(
+        context,
+        context.l10n.loadingSavingProfile,
+        () => ref.read(profileProvider.notifier).updateInfo(displayName: _name.text, phone: _phone.text),
+      );
+      if (mounted) Navigator.of(context).pop(true);
+    } on ValidationFailure catch (e) {
+      if (mounted) setState(() => _phoneError = context.failureText(e));
+    } catch (e, stack) {
+      if (mounted) context.showFailure(e, stack);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
+      child: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 20, 20, 20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(context.l10n.profileEditInfo,
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: context.palette.text)),
+              const SizedBox(height: 16),
+              AppTextField(label: context.l10n.profileDisplayName, controller: _name, icon: Icons.person_outline),
+              const SizedBox(height: 12),
+              AppTextField(
+                  label: context.l10n.profilePhone,
+                  controller: _phone,
+                  icon: Icons.phone_outlined,
+                  hint: '+91 9812345678',
+                  keyboardType: TextInputType.phone,
+                  errorText: _phoneError),
+              const SizedBox(height: 18),
+              PrimaryButton(label: context.l10n.commonSave, onPressed: _save),
+            ],
           ),
         ),
       ),
     );
-    name.dispose();
-    phone.dispose();
   }
 }
 

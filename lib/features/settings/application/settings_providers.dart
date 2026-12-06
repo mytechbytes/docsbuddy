@@ -1,3 +1,4 @@
+import '../../auth/application/auth_providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/error/app_failure.dart';
@@ -15,24 +16,40 @@ class NotificationPrefsController extends AsyncNotifier<NotificationPrefs> {
   NotificationPrefsRepository get _repo => ref.read(notificationPrefsRepositoryProvider);
 
   @override
-  Future<NotificationPrefs> build() => ref.watch(notificationPrefsRepositoryProvider).get();
+  Future<NotificationPrefs> build() {
+    ref.watch(sessionEpochProvider);
+    return ref.watch(notificationPrefsRepositoryProvider).get();
+  }
 
-  NotificationPrefs get _current => state.value ?? const NotificationPrefs();
+  /// What is saved. If it could not be loaded, it is loaded now (and the failure is the caller's): a change must not be
+  /// built on defaults, or it would overwrite the person's real choices.
+  NotificationPrefs get _current => state.requireValue;
 
   Future<void> _save(NotificationPrefs next) async {
     state = AsyncData(await _repo.update(next));
   }
 
-  Future<void> setChannel(NotificationChannel channel, bool enabled) =>
-      _save(_current.withChannel(channel, enabled: enabled));
-
-  Future<void> setDefaultOffsets(Set<int> offsets) {
-    if (offsets.isEmpty) throw const ValidationFailure('Pick at least one reminder offset.', reason: FailureReason.offsetsRequired);
-    return _save(_current.copyWith(defaultOffsets: offsets.toList()..sort((a, b) => b.compareTo(a))));
+  Future<void> _ensureLoaded() async {
+    if (state.hasValue) return;
+    ref.invalidateSelf();
+    await future;
   }
 
-  Future<void> setQuietHours(ClockTime start, ClockTime end) =>
-      _save(_current.copyWith(quietStart: formatClockTime(start), quietEnd: formatClockTime(end)));
+  Future<void> setChannel(NotificationChannel channel, bool enabled) async {
+    await _ensureLoaded();
+    await _save(_current.withChannel(channel, enabled: enabled));
+  }
+
+  Future<void> setDefaultOffsets(Set<int> offsets) async {
+    if (offsets.isEmpty) throw const ValidationFailure('Pick at least one reminder offset.', reason: FailureReason.offsetsRequired);
+    await _ensureLoaded();
+    await _save(_current.copyWith(defaultOffsets: offsets.toList()..sort((a, b) => b.compareTo(a))));
+  }
+
+  Future<void> setQuietHours(ClockTime start, ClockTime end) async {
+    await _ensureLoaded();
+    await _save(_current.copyWith(quietStart: formatClockTime(start), quietEnd: formatClockTime(end)));
+  }
 }
 
 final notificationPrefsProvider =

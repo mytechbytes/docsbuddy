@@ -40,4 +40,8 @@ abstract interface class ProfileRepository {
   /// Stores the device timezone (used by server-side notification
   /// scheduling). Best-effort; never throws.
   Future<void> syncTimezone();
+
+  /// Deletes the account for good; the backend checks [currentPassword]. A person who owns a family with other people in
+  /// it is refused until they hand it on.
+  Future<void> deleteAccount({required String currentPassword});
 }

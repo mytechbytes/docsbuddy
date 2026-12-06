@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../family/application/family_controller.dart';
+import '../../../core/widgets/error_view.dart';
 import '../../../core/widgets/loader.dart';
 import '../../../core/widgets/adaptive_layout.dart';
 import '../../../core/widgets/feedback.dart';
@@ -40,7 +42,9 @@ class _AssetsPageState extends ConsumerState<AssetsPage> {
         elevation: 0,
         title: Text(context.l10n.navAssets, style: TextStyle(fontWeight: FontWeight.w800, color: context.palette.text)),
       ),
-      floatingActionButton: FloatingActionButton.extended(
+      floatingActionButton: !ref.watch(canEditProvider)
+          ? null
+          : FloatingActionButton.extended(
         // Tabs share an IndexedStack, so the default hero tag would collide.
         heroTag: null,
         backgroundColor: context.palette.inverseSurface,
@@ -78,7 +82,7 @@ class _AssetsPageState extends ConsumerState<AssetsPage> {
           Expanded(
             child: assets.when(
               loading: () => LoadingView(message: context.l10n.loadingAssets),
-              error: (e, _) => Center(child: Text(context.failureText(e))),
+              error: (e, _) => ErrorView(message: context.failureText(e), onRetry: () => ref.read(catalogRefresherProvider).all()),
               data: (visible) {
                 if (visible.isEmpty) {
                   return Center(

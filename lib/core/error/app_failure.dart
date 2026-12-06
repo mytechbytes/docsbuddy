@@ -33,6 +33,11 @@ final class AuthFailure extends AppFailure {
   const AuthFailure(super.message, {super.reason, super.args});
 }
 
+/// The person refused (or the system restricts) a permission the app needs, such as the camera.
+final class PermissionFailure extends AppFailure {
+  const PermissionFailure() : super('The camera or photos are not allowed.', reason: FailureReason.mediaAccessDenied);
+}
+
 /// Input rejected before (or by) the backend — the message says what to fix.
 final class ValidationFailure extends AppFailure {
   const ValidationFailure(super.message, {super.reason, super.args});
@@ -63,6 +68,8 @@ enum FailureReason {
   unknown,
   notSignedIn,
   nameRequired,
+  amountInvalid,
+  mediaAccessDenied,
   roomNameRequired,
   familyNameRequired,
   inviteCodeInvalid,

@@ -1,12 +1,18 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:url_launcher/url_launcher.dart';
 
+import '../../../core/error/app_failure.dart';
 import '../../../core/widgets/loader.dart';
 import '../../../core/widgets/app_text_field.dart';
 import '../../../core/widgets/buttons.dart';
+import '../../../core/widgets/feedback.dart';
 import '../application/auth_controller.dart';
+import '../application/auth_providers.dart';
 import '../domain/password_policy.dart';
+import 'password_texts.dart';
 import 'widgets/auth_widgets.dart';
 import '../../../routing/app_routes.dart';
 import '../../../core/l10n/rich_template.dart';
@@ -24,7 +30,8 @@ class _SignUpPageState extends ConsumerState<SignUpPage> {
   final _name = TextEditingController();
   final _email = TextEditingController();
   final _password = TextEditingController();
-  bool _agreed = true;
+  /// Consent is given by ticking, never by default.
+  bool _agreed = false;
 
   @override
   void initState() {
@@ -48,10 +55,25 @@ class _SignUpPageState extends ConsumerState<SignUpPage> {
           .read(authControllerProvider.notifier)
           .signUp(_name.text, _email.text, _password.text, acceptedTerms: _agreed),
     );
-    if (ok && mounted) context.go(AppRoutes.dashboard);
+    if (!ok || !mounted) return;
+    if (ref.read(authRepositoryProvider).isSignedIn) {
+      context.go(AppRoutes.dashboard);
+    } else {
+      // The account exists but its address has to be confirmed first.
+      context.showSuccess(context.l10n.authCheckEmailToConfirm);
+      context.go(AppRoutes.signIn);
+    }
+  }
+
+  /// Creating an account with Google, Apple or Microsoft is consent to the Terms like any other: the box is ticked first.
+  bool _requireTerms() {
+    if (_agreed) return true;
+    context.showFailure(const ValidationFailure('Please accept the Terms to continue.', reason: FailureReason.termsRequired));
+    return false;
   }
 
   Future<void> _google() async {
+    if (!_requireTerms()) return;
     final ok = await withLoader(
       context,
       context.l10n.loadingOpeningGoogle,
@@ -61,6 +83,7 @@ class _SignUpPageState extends ConsumerState<SignUpPage> {
   }
 
   Future<void> _apple() async {
+    if (!_requireTerms()) return;
     final ok = await withLoader(
       context,
       context.l10n.loadingOpeningApple,
@@ -70,6 +93,7 @@ class _SignUpPageState extends ConsumerState<SignUpPage> {
   }
 
   Future<void> _microsoft() async {
+    if (!_requireTerms()) return;
     final ok = await withLoader(
       context,
       context.l10n.loadingOpeningMicrosoft,
@@ -81,7 +105,8 @@ class _SignUpPageState extends ConsumerState<SignUpPage> {
   @override
   Widget build(BuildContext context) {
     listenAuthErrors(ref, context);
-    final (strength, strengthHint) = signUpStrength(_password.text);
+    final (strength, _) = signUpStrength(_password.text);
+    final strengthHint = context.signUpHint(strength);
 
     return AuthScaffold(
       showLogo: false,
@@ -143,18 +168,46 @@ class _StrengthBar extends StatelessWidget {
   }
 }
 
-class _TermsRow extends StatelessWidget {
+/// The site's pages the Terms and the Privacy Policy are read on.
+final _termsUrl = Uri.parse('https://docsbuddy.mytechbytes.in/terms');
+final _privacyUrl = Uri.parse('https://docsbuddy.mytechbytes.in/privacy');
+
+class _TermsRow extends StatefulWidget {
   const _TermsRow({required this.value, required this.onChanged});
   final bool value;
   final ValueChanged<bool> onChanged;
 
   @override
+  State<_TermsRow> createState() => _TermsRowState();
+}
+
+class _TermsRowState extends State<_TermsRow> {
+  late final TapGestureRecognizer _terms = TapGestureRecognizer()..onTap = () => _open(_termsUrl);
+  late final TapGestureRecognizer _privacy = TapGestureRecognizer()..onTap = () => _open(_privacyUrl);
+
+  @override
+  void dispose() {
+    _terms.dispose();
+    _privacy.dispose();
+    super.dispose();
+  }
+
+  Future<void> _open(Uri url) => runLocalAction(context, () async {
+        if (!await launchUrl(url, mode: LaunchMode.externalApplication)) {
+          throw const NetworkFailure();
+        }
+      });
+
+  @override
   Widget build(BuildContext context) {
+    final value = widget.value;
+    final link = TextStyle(color: context.palette.accent, fontWeight: FontWeight.w700);
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         GestureDetector(
-          onTap: () => onChanged(!value),
+          key: const Key('termsCheckbox'),
+          onTap: () => widget.onChanged(!value),
           child: Container(
             width: 20,
             height: 20,
@@ -173,8 +226,8 @@ class _TermsRow extends StatelessWidget {
             TextSpan(
               style: TextStyle(fontSize: 12, height: 1.45, color: context.palette.textSecondary),
               children: richTemplate(context.l10n.authTermsAgreement('{terms}', '{privacy}'), {
-                'terms': TextSpan(text: context.l10n.authTermsOfService, style: TextStyle(color: context.palette.accent, fontWeight: FontWeight.w700)),
-                'privacy': TextSpan(text: context.l10n.authPrivacyPolicy, style: TextStyle(color: context.palette.accent, fontWeight: FontWeight.w700)),
+                'terms': TextSpan(text: context.l10n.authTermsOfService, style: link, recognizer: _terms),
+                'privacy': TextSpan(text: context.l10n.authPrivacyPolicy, style: link, recognizer: _privacy),
               }),
             ),
           ),

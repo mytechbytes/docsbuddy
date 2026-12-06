@@ -5,7 +5,7 @@ import 'catalog_providers.dart';
 
 /// Refreshes catalog reads when a silent push says another family member
 /// changed something. Watch it from the signed-in shell to activate.
-final remoteChangeSyncProvider = Provider<void>((ref) {
+final remoteChangeSyncProvider = Provider.autoDispose<void>((ref) {
   final sub = ref.watch(pushMessagingServiceProvider).remoteChanges.listen((_) {
     ref.read(catalogRefresherProvider).all();
   });

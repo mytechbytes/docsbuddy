@@ -1,8 +1,9 @@
-// One test per confirmed defect. Each asserts what the app SHOULD do, so it fails until the defect is fixed; they are
-// skipped by default to keep the suite green. Run one with:
-//   flutter test test/e2e --dart-define=E2E_KNOWN_ISSUES=true --plain-name BUG-04
-// Run them one at a time (tool/e2e_known_issues.sh): a crash in one corrupts the framework for the tests after it.
-// When you fix one, move its test into the matching *_flows.dart file. Details: docs/e2e-findings.md.
+// One test per defect found by the end-to-end pass of 2026-11-27, kept as a regression test. Every one of them is
+// fixed and runs with the rest of the suite. To leave them out (a defect found later, not yet fixed, can be added here
+// with `skip: true` until it is):
+//   flutter test test/e2e --dart-define=E2E_KNOWN_ISSUES=false
+// Run one with:   flutter test test/e2e --plain-name BUG-04
+// Details: docs/e2e-findings.md.
 import 'package:docsbuddy/core/l10n/l10n.dart';
 import 'package:docsbuddy/features/catalog/domain/catalog_inputs.dart';
 import 'package:docsbuddy/features/catalog/domain/catalog_models.dart';
@@ -18,7 +19,7 @@ import '../support/backends.dart';
 import '../support/harness.dart';
 import 'asset_flows.dart' show assetMenu, chooseFromMenu, openAsset;
 
-const _enabled = bool.fromEnvironment('E2E_KNOWN_ISSUES');
+const _enabled = bool.fromEnvironment('E2E_KNOWN_ISSUES', defaultValue: true);
 const _fridge = 'Samsung 340L Fridge';
 
 void _bug(
@@ -203,6 +204,7 @@ void knownIssues() {
       await ui.enter(ui.field(ui.l.authFullName), 'Asha');
       await ui.enter(ui.field(ui.l.commonEmail), testEmail);
       await ui.enter(ui.field(ui.l.commonPassword), testPassword);
+      await ui.tap(find.byKey(const Key('termsCheckbox')));
       await ui.press(ui.l.authCreateAccountCta);
       expect(find.textContaining(RegExp('check your|confirm your', caseSensitive: false)), findsWidgets);
     }, create: () => E2EApp(auth: ConfirmEmailAuth()));
@@ -273,8 +275,16 @@ void knownIssues() {
       final ui = await app.launchSignedIn(tester);
       await _newAssetDetails(ui);
       await ui.enter(ui.field(ui.l.catalogName), 'Half typed');
+      // Back goes to the step before, with the form still open; nothing typed is lost.
       await ui.systemBack();
-      expect(find.text(ui.l.catalogDetails).evaluate().isNotEmpty || find.byType(AlertDialog).evaluate().isNotEmpty, isTrue);
+      expect(find.text(ui.l.catalogAddAsset), findsOneWidget);
+      await ui.press(ui.l.commonSkip);
+      expect(find.widgetWithText(TextField, 'Half typed'), findsOneWidget);
+      // On the first step, with something typed, Back asks before leaving.
+      await ui.systemBack();
+      await ui.systemBack();
+      await ui.systemBack();
+      expect(find.byType(AlertDialog), findsOneWidget);
     });
   });
 

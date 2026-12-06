@@ -26,11 +26,13 @@ final securityPrefsStoreProvider = Provider<SecurityPrefsStore>(
 // ── Queries ──
 
 final securityStatusProvider = FutureProvider<SecurityStatus>((ref) {
+  ref.watch(sessionEpochProvider);
   return ref.watch(securityRepositoryProvider).status();
 });
 
 /// True when the session must step up to AAL2 before using the app.
 final mfaChallengeRequiredProvider = FutureProvider<bool>((ref) {
+  ref.watch(sessionEpochProvider);
   return ref.watch(securityRepositoryProvider).needsMfaChallenge();
 });
 
@@ -55,11 +57,17 @@ class SecurityPrefsController extends Notifier<SecurityPrefs> {
     state = next;
   }
 
-  /// Turns the app lock on or off. Turning it **on** first needs one successful authentication (so nobody locks
-  /// themselves out behind a sensor that doesn't work); anything else leaves it off and is returned so the screen can say why.
-  Future<BiometricResult> setAppLock(bool enabled) async {
-    if (enabled) {
-      final reason = ref.read(appLocalizationsProvider).lockPromptEnable;
+  /// Turns the app lock on or off. Either way it first needs one successful authentication: turning it on, so nobody
+  /// locks themselves out behind a sensor that doesn't work; turning it off, because that is what somebody who picked up
+  /// an unlocked phone would do. A change that is refused leaves the lock as it was and is returned so the screen can
+  /// say why. [authenticate] is false only for the escape from a device that lost its screen lock.
+  Future<BiometricResult> setAppLock(bool enabled, {bool authenticate = true}) async {
+    // Either way it takes the device's own check: turning the lock off from an unlocked phone is what somebody who
+    // picked it up would do. (Turning it on first needs one success, so nobody locks themselves out behind a sensor
+    // that doesn't work.)
+    if (authenticate && enabled != state.appLock) {
+      final l10n = ref.read(appLocalizationsProvider);
+      final reason = enabled ? l10n.lockPromptEnable : l10n.lockPromptDisable;
       final result = await ref.read(biometricAuthenticatorProvider).authenticate(reason);
       if (!result.isSuccess) return result;
     }
@@ -162,7 +170,7 @@ class AppLockController extends Notifier<bool> {
 
   /// The way out when the device can no longer authenticate (its screen lock
   /// was removed): without it the app would be locked for good.
-  Future<void> turnOffAppLock() => ref.read(securityPrefsProvider.notifier).setAppLock(false);
+  Future<void> turnOffAppLock() => ref.read(securityPrefsProvider.notifier).setAppLock(false, authenticate: false);
 }
 
 final appLockProvider = NotifierProvider<AppLockController, bool>(AppLockController.new);

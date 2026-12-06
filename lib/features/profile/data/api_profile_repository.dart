@@ -68,6 +68,10 @@ class ApiProfileRepository implements ProfileRepository {
       });
 
   @override
+  Future<void> deleteAccount({required String currentPassword}) =>
+      guardApi(() => _client.post('/api/v1/profile/delete', body: {'currentPassword': currentPassword}));
+
+  @override
   Future<void> syncTimezone() async {
     try {
       final zone = await localTimezone();

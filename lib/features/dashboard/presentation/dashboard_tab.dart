@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../family/application/family_controller.dart';
+import '../../../core/widgets/error_view.dart';
 import '../../../core/widgets/loader.dart';
 import '../../../core/widgets/db_logo.dart';
 import '../../../core/widgets/feedback.dart';
@@ -105,7 +107,9 @@ class DashboardTab extends ConsumerWidget {
           const SizedBox(width: 16),
         ],
       ),
-      floatingActionButton: FloatingActionButton(
+      floatingActionButton: !ref.watch(canEditProvider)
+          ? null
+          : FloatingActionButton(
         // Tabs share an IndexedStack, so the default hero tag would collide.
         heroTag: null,
         onPressed: () => context.push(AppRoutes.appliancePicker()),
@@ -120,7 +124,7 @@ class DashboardTab extends ConsumerWidget {
         },
         child: dashboard.when(
           loading: () => LoadingView(message: context.l10n.loadingDashboard),
-          error: (e, _) => Center(child: Text(context.failureText(e))),
+          error: (e, _) => ErrorView(message: context.failureText(e), onRetry: () => ref.read(catalogRefresherProvider).all()),
           data: (view) {
             final filter = view.filter;
             final visible = view.visible;

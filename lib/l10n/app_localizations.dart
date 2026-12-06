@@ -274,6 +274,60 @@ abstract class AppLocalizations {
   /// **'Terms of Service'**
   String get authTermsOfService;
 
+  /// No description provided for @authCheckEmailToConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Account created. Check your email to confirm your address, then sign in.'**
+  String get authCheckEmailToConfirm;
+
+  /// No description provided for @passwordHintStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Use 8+ chars with a number and symbol.'**
+  String get passwordHintStart;
+
+  /// No description provided for @passwordHintFair.
+  ///
+  /// In en, this message translates to:
+  /// **'Fair — add an uppercase letter or symbol.'**
+  String get passwordHintFair;
+
+  /// No description provided for @passwordHintStrong.
+  ///
+  /// In en, this message translates to:
+  /// **'Strong — keep going for excellent.'**
+  String get passwordHintStrong;
+
+  /// No description provided for @passwordHintExcellent.
+  ///
+  /// In en, this message translates to:
+  /// **'Excellent password.'**
+  String get passwordHintExcellent;
+
+  /// No description provided for @passwordStrengthWeak.
+  ///
+  /// In en, this message translates to:
+  /// **'Weak'**
+  String get passwordStrengthWeak;
+
+  /// No description provided for @passwordStrengthFair.
+  ///
+  /// In en, this message translates to:
+  /// **'Fair'**
+  String get passwordStrengthFair;
+
+  /// No description provided for @passwordStrengthGood.
+  ///
+  /// In en, this message translates to:
+  /// **'Good'**
+  String get passwordStrengthGood;
+
+  /// No description provided for @passwordStrengthExcellent.
+  ///
+  /// In en, this message translates to:
+  /// **'Excellent'**
+  String get passwordStrengthExcellent;
+
   /// No description provided for @authPrivacyPolicy.
   ///
   /// In en, this message translates to:
@@ -478,6 +532,12 @@ abstract class AppLocalizations {
   /// **'Send test notification'**
   String get settingsTestNotification;
 
+  /// No description provided for @settingsPrefsLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t load your notification settings.'**
+  String get settingsPrefsLoadFailed;
+
   /// No description provided for @settingsTestNotificationSent.
   ///
   /// In en, this message translates to:
@@ -591,6 +651,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Please enter a name.'**
   String get errorNameRequired;
+
+  /// No description provided for @errorAmountInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the amount as a number, such as 4200.50.'**
+  String get errorAmountInvalid;
+
+  /// No description provided for @errorMediaAccessDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'DocsBuddy can’t use the camera or photos. Allow access in your phone’s Settings, then try again.'**
+  String get errorMediaAccessDenied;
 
   /// No description provided for @errorRoomNameRequired.
   ///
@@ -789,6 +861,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Retry'**
   String get commonRetry;
+
+  /// No description provided for @discardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard what you typed?'**
+  String get discardTitle;
+
+  /// No description provided for @discardMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Leaving now means the details you entered are lost.'**
+  String get discardMessage;
+
+  /// No description provided for @discardAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard'**
+  String get discardAction;
+
+  /// No description provided for @mediaTakePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Take photo'**
+  String get mediaTakePhoto;
+
+  /// No description provided for @mediaChooseFromGallery.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose from gallery'**
+  String get mediaChooseFromGallery;
+
+  /// No description provided for @mediaBrowseFiles.
+  ///
+  /// In en, this message translates to:
+  /// **'Browse files'**
+  String get mediaBrowseFiles;
+
+  /// No description provided for @mediaScanWithCamera.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan with camera'**
+  String get mediaScanWithCamera;
+
+  /// No description provided for @mediaPhotosFromGallery.
+  ///
+  /// In en, this message translates to:
+  /// **'Photos from gallery'**
+  String get mediaPhotosFromGallery;
 
   /// No description provided for @commonView.
   ///
@@ -1305,6 +1425,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'“{name}” and all its reminders and documents will be removed. This can\'t be undone.'**
   String catalogDeleteAssetMessage(String name);
+
+  /// No description provided for @docsDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete document?'**
+  String get docsDeleteTitle;
+
+  /// No description provided for @docsDeleteMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'“{name}” will be removed. This can\'t be undone.'**
+  String docsDeleteMessage(String name);
 
   /// No description provided for @catalogNoAssets.
   ///
@@ -1852,6 +1984,48 @@ abstract class AppLocalizations {
   /// **'Change role'**
   String get familyChangeRole;
 
+  /// No description provided for @familySwitch.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch family'**
+  String get familySwitch;
+
+  /// No description provided for @familySwitchTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your families'**
+  String get familySwitchTitle;
+
+  /// No description provided for @familyMakeOwner.
+  ///
+  /// In en, this message translates to:
+  /// **'Make owner'**
+  String get familyMakeOwner;
+
+  /// No description provided for @familyMakeOwnerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Hand over ownership?'**
+  String get familyMakeOwnerTitle;
+
+  /// No description provided for @familyMakeOwnerMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} becomes the owner of this family, and you stay on as an admin.'**
+  String familyMakeOwnerMessage(String name);
+
+  /// No description provided for @loadingTransferringOwnership.
+  ///
+  /// In en, this message translates to:
+  /// **'Handing over ownership…'**
+  String get loadingTransferringOwnership;
+
+  /// No description provided for @loadingSwitchingFamily.
+  ///
+  /// In en, this message translates to:
+  /// **'Switching family…'**
+  String get loadingSwitchingFamily;
+
   /// No description provided for @familyRemoveFromFamily.
   ///
   /// In en, this message translates to:
@@ -1936,6 +2110,30 @@ abstract class AppLocalizations {
   /// **'Notification preferences'**
   String get profileNotificationPrefs;
 
+  /// No description provided for @profileDeleteAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete account'**
+  String get profileDeleteAccount;
+
+  /// No description provided for @profileDeleteAccountTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete your account?'**
+  String get profileDeleteAccountTitle;
+
+  /// No description provided for @profileDeleteAccountMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account is deleted for good. If you own a family with other people in it, hand it on to one of them first. This can’t be undone.'**
+  String get profileDeleteAccountMessage;
+
+  /// No description provided for @loadingDeletingAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleting your account…'**
+  String get loadingDeletingAccount;
+
   /// No description provided for @profileManagedInSettings.
   ///
   /// In en, this message translates to:
@@ -1951,7 +2149,7 @@ abstract class AppLocalizations {
   /// No description provided for @profilePhone.
   ///
   /// In en, this message translates to:
-  /// **'Phone (for WhatsApp reminders)'**
+  /// **'Phone number'**
   String get profilePhone;
 
   /// No description provided for @profileDocuments.
@@ -2401,7 +2599,7 @@ abstract class AppLocalizations {
   /// No description provided for @onboardingBody3.
   ///
   /// In en, this message translates to:
-  /// **'Configure 60 / 30 / 7 / 1-day alerts. Push, email or WhatsApp — your choice.'**
+  /// **'Choose when to be reminded: 60, 30, 7 or 1 day ahead, as a notification on your phone.'**
   String get onboardingBody3;
 
   /// No description provided for @onboardingEyebrow4.
@@ -2955,6 +3153,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Confirm to turn on app lock'**
   String get lockPromptEnable;
+
+  /// No description provided for @lockPromptDisable.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm to turn off app lock'**
+  String get lockPromptDisable;
 
   /// No description provided for @lockToggleFace.
   ///

@@ -93,6 +93,35 @@ class AppLocalizationsEs extends AppLocalizations {
   String get authTermsOfService => 'Términos del servicio';
 
   @override
+  String get authCheckEmailToConfirm =>
+      'Cuenta creada. Revisa tu correo para confirmar tu dirección y luego inicia sesión.';
+
+  @override
+  String get passwordHintStart =>
+      'Usa 8 o más caracteres con un número y un símbolo.';
+
+  @override
+  String get passwordHintFair => 'Aceptable: añade una mayúscula o un símbolo.';
+
+  @override
+  String get passwordHintStrong => 'Segura: sigue así para que sea excelente.';
+
+  @override
+  String get passwordHintExcellent => 'Contraseña excelente.';
+
+  @override
+  String get passwordStrengthWeak => 'Débil';
+
+  @override
+  String get passwordStrengthFair => 'Aceptable';
+
+  @override
+  String get passwordStrengthGood => 'Buena';
+
+  @override
+  String get passwordStrengthExcellent => 'Excelente';
+
+  @override
   String get authPrivacyPolicy => 'Política de privacidad';
 
   @override
@@ -199,6 +228,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get settingsTestNotification => 'Enviar notificación de prueba';
 
   @override
+  String get settingsPrefsLoadFailed =>
+      'No se pudieron cargar tus ajustes de notificaciones.';
+
+  @override
   String get settingsTestNotificationSent =>
       'Se envió una notificación de prueba.';
 
@@ -265,6 +298,14 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get errorNameRequired => 'Escribe un nombre.';
+
+  @override
+  String get errorAmountInvalid =>
+      'Escribe el importe como un número, por ejemplo 4200,50.';
+
+  @override
+  String get errorMediaAccessDenied =>
+      'DocsBuddy no puede usar la cámara ni las fotos. Permite el acceso en los Ajustes del teléfono e inténtalo de nuevo.';
 
   @override
   String get errorRoomNameRequired => 'Ponle un nombre a la estancia.';
@@ -379,6 +420,31 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get commonRetry => 'Reintentar';
+
+  @override
+  String get discardTitle => '¿Descartar lo que escribiste?';
+
+  @override
+  String get discardMessage =>
+      'Si sales ahora, los datos que escribiste se perderán.';
+
+  @override
+  String get discardAction => 'Descartar';
+
+  @override
+  String get mediaTakePhoto => 'Hacer una foto';
+
+  @override
+  String get mediaChooseFromGallery => 'Elegir de la galería';
+
+  @override
+  String get mediaBrowseFiles => 'Buscar archivos';
+
+  @override
+  String get mediaScanWithCamera => 'Escanear con la cámara';
+
+  @override
+  String get mediaPhotosFromGallery => 'Fotos de la galería';
 
   @override
   String get commonView => 'Ver';
@@ -692,6 +758,14 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String get docsDeleteTitle => '¿Eliminar documento?';
+
+  @override
+  String docsDeleteMessage(String name) {
+    return '«$name» se eliminará. No se puede deshacer.';
+  }
+
+  @override
   String get catalogNoAssets => 'Aún no hay bienes. Toca «Añadir bien».';
 
   @override
@@ -999,6 +1073,29 @@ class AppLocalizationsEs extends AppLocalizations {
   String get familyChangeRole => 'Cambiar rol';
 
   @override
+  String get familySwitch => 'Cambiar de familia';
+
+  @override
+  String get familySwitchTitle => 'Tus familias';
+
+  @override
+  String get familyMakeOwner => 'Hacer propietario';
+
+  @override
+  String get familyMakeOwnerTitle => '¿Ceder la propiedad?';
+
+  @override
+  String familyMakeOwnerMessage(String name) {
+    return '$name pasa a ser propietario de esta familia y tú sigues como administrador.';
+  }
+
+  @override
+  String get loadingTransferringOwnership => 'Cediendo la propiedad…';
+
+  @override
+  String get loadingSwitchingFamily => 'Cambiando de familia…';
+
+  @override
   String get familyRemoveFromFamily => 'Quitar de la familia';
 
   @override
@@ -1051,13 +1148,26 @@ class AppLocalizationsEs extends AppLocalizations {
   String get profileNotificationPrefs => 'Preferencias de notificaciones';
 
   @override
+  String get profileDeleteAccount => 'Eliminar cuenta';
+
+  @override
+  String get profileDeleteAccountTitle => '¿Eliminar tu cuenta?';
+
+  @override
+  String get profileDeleteAccountMessage =>
+      'Tu cuenta se eliminará definitivamente. Si eres propietario de una familia con más personas, cédesela antes a una de ellas. No se puede deshacer.';
+
+  @override
+  String get loadingDeletingAccount => 'Eliminando tu cuenta…';
+
+  @override
   String get profileManagedInSettings => 'Se gestiona en Ajustes';
 
   @override
   String get profileDisplayName => 'Nombre visible';
 
   @override
-  String get profilePhone => 'Teléfono (para recordatorios por WhatsApp)';
+  String get profilePhone => 'Número de teléfono';
 
   @override
   String get profileDocuments => 'Documentos';
@@ -1324,7 +1434,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get onboardingBody3 =>
-      'Configura avisos a 60 / 30 / 7 / 1 días. Push, correo o WhatsApp: tú eliges.';
+      'Elige cuándo recibir el aviso: 60, 30, 7 o 1 día antes, como notificación en tu teléfono.';
 
   @override
   String get onboardingEyebrow4 => 'En familia';
@@ -1631,6 +1741,10 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get lockPromptEnable => 'Confirma para activar el bloqueo de la app';
+
+  @override
+  String get lockPromptDisable =>
+      'Confirma para desactivar el bloqueo de la app';
 
   @override
   String get lockToggleFace => 'Bloquear con Face ID';

@@ -105,16 +105,13 @@ void main() {
     expect(auth.isSignedIn, isTrue);
   });
 
-  test('changes the password with the one just checked by signing in', () async {
+  test('changes the password: the server checks the current one', () async {
     final api = apiWith((r) {
-      if (r.path.endsWith('/login')) return json(signedIn());
       expect(r.path, '/api/v1/profile/password');
       expect(r.body, {'currentPassword': 'Str0ngPass', 'newPassword': 'N3wPassword'});
       return http204();
-    });
-    final auth = repo(api);
-    await auth.signInWithPassword(email: 'a@b.co', password: 'Str0ngPass');
-    await auth.updatePassword('N3wPassword');
+    }, signedIn: tokens());
+    await repo(api).changePassword(current: 'Str0ngPass', fresh: 'N3wPassword');
   });
 
   test('signs in through the browser: the challenge is made from a secret only this app holds', () async {

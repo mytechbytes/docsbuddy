@@ -11,7 +11,7 @@ import '../../documents/domain/document_models.dart';
 /// Creates or edits a service on an asset, then attaches the picked files to
 /// that service (`documents.asset_date_id`).
 class ReminderEditorController extends SubmitController {
-  Future<Reminder> save({
+  Future<Saved<Reminder>> save({
     required String assetId,
     required ReminderDraft draft,
     Reminder? editing,
@@ -25,8 +25,9 @@ class ReminderEditorController extends SubmitController {
         final reminder =
             editing == null ? await repo.addReminder(assetId, input) : await repo.updateReminder(editing.id, input);
 
+        var failed = 0;
         if (attachments.isNotEmpty) {
-          await documents.upload(
+          failed = await documents.upload(
             attachments,
             kind: input.kind == ReminderKind.insurance ? DocKind.insurance : DocKind.other,
             reminderId: reminder.id,
@@ -34,7 +35,7 @@ class ReminderEditorController extends SubmitController {
         }
 
         refresher.asset(assetId);
-        return reminder;
+        return Saved(reminder, failedUploads: failed, uploads: attachments.length);
       });
 }
 

@@ -3,10 +3,13 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/application/submit_controller.dart';
+import '../../../core/widgets/discard_guard.dart';
+import '../../../core/widgets/feedback.dart';
+import '../../../core/widgets/text_prompt.dart';
 import '../../../core/media/media_picker.dart';
 import '../../../core/widgets/adaptive_layout.dart';
 import '../../../core/widgets/app_text_field.dart';
-import '../../../core/widgets/feedback.dart';
 import '../../../core/widgets/step_flow.dart';
 import '../../documents/presentation/attachment_widgets.dart';
 import '../application/catalog_providers.dart';
@@ -58,7 +61,7 @@ class _AddAssetPageState extends ConsumerState<AddAssetPage> {
   late final _model = TextEditingController(text: widget.editing?.model ?? '');
   late final _serialNo = TextEditingController(text: widget.editing?.serialNo ?? '');
   late final _price = TextEditingController(
-      text: widget.editing?.purchasePrice == null ? '' : widget.editing!.purchasePrice!.toStringAsFixed(0));
+      text: widget.editing?.purchasePrice == null ? '' : amountForEditing(widget.editing!.purchasePrice!));
   late final _store = TextEditingController(text: widget.editing?.store ?? '');
   late AssetCategory? _type = widget.preset;
 
@@ -133,44 +136,28 @@ class _AddAssetPageState extends ConsumerState<AddAssetPage> {
 
   Future<void> _pickDate({required bool amc}) async {
     final now = DateTime.now();
+    final initial = amc ? (_amcDate ?? now) : (_purchaseDate ?? now);
+    final earliest = DateTime(2000);
+    final latest = amc ? DateTime(now.year + 10) : now;
+    // The picker asserts that the date shown lies between its limits, so a saved date outside them widens them.
     final picked = await showDatePicker(
       context: context,
-      initialDate: amc ? (_amcDate ?? now) : (_purchaseDate ?? now),
-      firstDate: DateTime(2000),
-      lastDate: amc ? DateTime(now.year + 10) : now,
+      initialDate: initial,
+      firstDate: initial.isBefore(earliest) ? DateTime(initial.year, initial.month, initial.day) : earliest,
+      lastDate: initial.isAfter(latest) ? DateTime(initial.year, initial.month, initial.day) : latest,
     );
     if (picked != null) setState(() => amc ? _amcDate = picked : _purchaseDate = picked);
   }
 
   Future<void> _askCustomType() async {
-    final controller = TextEditingController(text: _customType ?? '');
-    final name = await showDialog<String>(
-      context: context,
-      builder: (context) => AlertDialog(
-        backgroundColor: context.palette.surface,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
-        title: Text(context.l10n.catalogCustomTypeTitle,
-            style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: context.palette.text)),
-        content: TextField(
-          controller: controller,
-          autofocus: true,
-          textCapitalization: TextCapitalization.words,
-          style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: context.palette.text),
-          decoration: InputDecoration(
-            hintText: context.l10n.catalogCustomTypeHint,
-            hintStyle: TextStyle(color: context.palette.placeholder, fontWeight: FontWeight.w400),
-          ),
-          onSubmitted: (v) => Navigator.of(context).pop(v.trim()),
-        ),
-        actions: [
-          TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(context.l10n.commonCancel)),
-          TextButton(
-              onPressed: () => Navigator.of(context).pop(controller.text.trim()),
-              child: Text(context.l10n.catalogUseType, style: TextStyle(fontWeight: FontWeight.w700))),
-        ],
-      ),
+    final name = await showTextPrompt(
+      context,
+      title: context.l10n.catalogCustomTypeTitle,
+      confirmLabel: context.l10n.catalogUseType,
+      initialText: _customType ?? '',
+      hint: context.l10n.catalogCustomTypeHint,
+      capitalization: TextCapitalization.words,
     );
-    controller.dispose();
     if (name == null || name.isEmpty) return;
     setState(() {
       _customType = name;
@@ -216,9 +203,10 @@ class _AddAssetPageState extends ConsumerState<AddAssetPage> {
       );
 
   Future<void> _save(AssetCategory? type) async {
+    Saved<Asset>? saved;
     final ok = await runAction(
       context,
-      () => ref.read(assetEditorControllerProvider.notifier).save(
+      () async => saved = await ref.read(assetEditorControllerProvider.notifier).save(
             draft: _draft(type),
             editing: widget.editing,
             photo: _photo,
@@ -227,7 +215,10 @@ class _AddAssetPageState extends ConsumerState<AddAssetPage> {
           ),
       loading: context.l10n.loadingSavingAsset,
     );
-    if (ok && mounted) Navigator.of(context).pop();
+    if (!ok || !mounted) return;
+    final result = saved;
+    if (result != null) context.reportLostUploads(failed: result.failedUploads, total: result.uploads);
+    Navigator.of(context).pop();
   }
 
   @override
@@ -235,7 +226,13 @@ class _AddAssetPageState extends ConsumerState<AddAssetPage> {
     final categories = ref.watch(categoriesProvider).value ?? commonAssetCategories;
     final type = _effectiveType(categories);
 
-    return Scaffold(
+    return DiscardGuard(
+      step: _step,
+      firstStep: widget.editing != null || widget.preset != null ? _stepDetails : _stepCategory,
+      onStepBack: () => setState(() => _step--),
+      // Editing keeps what is saved; a new asset is dirty once something is typed or picked.
+      isDirty: () => widget.editing == null && (_name.text.trim().isNotEmpty || _photo != null || _invoices.isNotEmpty),
+      child: Scaffold(
       backgroundColor: context.palette.background,
       appBar: AppBar(
         backgroundColor: context.palette.background,
@@ -280,7 +277,7 @@ class _AddAssetPageState extends ConsumerState<AddAssetPage> {
           ),
         ],
       ),
-    );
+    ));
   }
 
   // ── Step 1: category ──

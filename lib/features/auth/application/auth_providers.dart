@@ -10,3 +10,34 @@ final authRepositoryProvider = Provider<AuthRepository>(
 final authStateProvider = StreamProvider<bool>((ref) {
   return ref.watch(authRepositoryProvider).authStateChanges();
 });
+
+/// Counts the times somebody has signed in or out. Everything that is one person's (their assets, their family, a
+/// two-factor check that was "not needed", the phone's push registration) watches it, so that when the next person
+/// signs in on the same phone none of the last one's answers is reused.
+class SessionEpoch extends Notifier<int> {
+  @override
+  int build() {
+    ref.listen(authStateProvider, (previous, next) {
+      final before = previous?.value;
+      final now = next.value;
+      if (before != null && now != null && before != now) state++;
+    });
+    return 0;
+  }
+}
+
+final sessionEpochProvider = NotifierProvider<SessionEpoch, int>(SessionEpoch.new);
+
+/// True from the moment a password-reset code is checked until the new password is saved. A backend may give the
+/// person a session as soon as the emailed code is verified; while this is set, the router keeps them on the reset
+/// screens instead of sending them on to the dashboard before they have chosen the new password.
+class PasswordRecovery extends Notifier<bool> {
+  @override
+  bool build() => false;
+
+  void begin() => state = true;
+
+  void end() => state = false;
+}
+
+final passwordRecoveryProvider = NotifierProvider<PasswordRecovery, bool>(PasswordRecovery.new);

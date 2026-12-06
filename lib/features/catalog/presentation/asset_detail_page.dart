@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../family/application/family_controller.dart';
+import '../../../core/widgets/confirm_dialog.dart';
+import '../../../core/widgets/error_view.dart';
 import '../../../core/widgets/loader.dart';
 import '../../../core/media/media_picker.dart';
 import '../../../core/widgets/db_logo.dart';
@@ -28,6 +31,7 @@ class AssetDetailPage extends ConsumerWidget {
     final services = ref.watch(assetServicesProvider(assetId));
     final list = services.value?.all ?? const <Reminder>[];
     final next = services.value?.next;
+    final canEdit = ref.watch(canEditProvider);
 
     return Scaffold(
       backgroundColor: context.palette.background,
@@ -43,6 +47,7 @@ class AssetDetailPage extends ConsumerWidget {
             icon: Icon(Icons.notifications_none, color: context.palette.textSecondary, size: 22),
           ),
           const ProfileAvatarButton(size: 30),
+          if (canEdit)
           PopupMenuButton<String>(
             icon: Icon(Icons.more_vert, color: context.palette.textSecondary, size: 22),
             onSelected: (v) {
@@ -60,7 +65,7 @@ class AssetDetailPage extends ConsumerWidget {
       ),
       body: asset.when(
         loading: () => LoadingView(message: context.l10n.loadingAsset),
-        error: (e, _) => Center(child: Text(context.failureText(e))),
+        error: (e, _) => ErrorView(message: context.failureText(e), onRetry: () => ref.read(catalogRefresherProvider).all()),
         data: (a) => ListView(
           padding: const EdgeInsets.fromLTRB(20, 4, 20, 28),
           children: [
@@ -79,7 +84,7 @@ class AssetDetailPage extends ConsumerWidget {
               children: [
                 Text(context.l10n.catalogAllReminders(list.length),
                     style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: context.palette.text)),
-                AddPill(onTap: () => _addReminder(context, ref, a)),
+                if (canEdit) AddPill(onTap: () => _addReminder(context, ref, a)),
               ],
             ),
             const SizedBox(height: 12),
@@ -93,12 +98,12 @@ class AssetDetailPage extends ConsumerWidget {
                         ServiceRow(
                           reminder: r,
                           onTap: () => _openService(context, ref, r),
-                          onAction: (action) => _handleServiceAction(context, ref, r, action),
+                          onAction: canEdit ? (action) => _handleServiceAction(context, ref, r, action) : null,
                         ),
                     ]),
             ),
             const SizedBox(height: 22),
-            AssetDocumentsSection(assetId: a.id),
+            AssetDocumentsSection(assetId: a.id, canEdit: canEdit),
           ],
         ),
       ),
@@ -114,7 +119,7 @@ class AssetDetailPage extends ConsumerWidget {
   }
 
   Future<void> _complete(BuildContext context, WidgetRef ref, Reminder r) async {
-    final confirmed = await _confirm(
+    final confirmed = await confirmDialog(
       context,
       title: context.l10n.catalogMarkDoneTitle,
       message: r.isOneOff
@@ -150,7 +155,7 @@ class AssetDetailPage extends ConsumerWidget {
       case ServiceAction.complete:
         await _complete(context, ref, r);
       case ServiceAction.delete:
-        final confirmed = await _confirm(
+        final confirmed = await confirmDialog(
           context,
           title: context.l10n.catalogDeleteReminderTitle,
           message: context.l10n.catalogDeleteReminderMessage(r.label),
@@ -168,7 +173,7 @@ class AssetDetailPage extends ConsumerWidget {
   }
 
   Future<void> _deleteAsset(BuildContext context, WidgetRef ref, Asset asset) async {
-    final confirmed = await _confirm(
+    final confirmed = await confirmDialog(
       context,
       title: context.l10n.catalogDeleteAssetTitle,
       message: context.l10n.catalogDeleteAssetMessage(asset.name),
@@ -178,29 +183,5 @@ class AssetDetailPage extends ConsumerWidget {
     if (!confirmed || !context.mounted) return;
     final ok = await runAction(context, () => _actions(ref).deleteAsset(), loading: context.l10n.loadingDeletingAsset);
     if (ok && context.mounted) Navigator.of(context).pop();
-  }
-
-  static Future<bool> _confirm(
-    BuildContext context, {
-    required String title,
-    required String message,
-    required String action,
-    required Color color,
-  }) async {
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        backgroundColor: context.palette.surface,
-        title: Text(title, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
-        content: Text(message),
-        actions: [
-          TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(context.l10n.commonCancel)),
-          TextButton(
-              onPressed: () => Navigator.of(context).pop(true),
-              child: Text(action, style: TextStyle(color: color, fontWeight: FontWeight.w700))),
-        ],
-      ),
-    );
-    return confirmed == true;
   }
 }

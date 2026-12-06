@@ -14,7 +14,7 @@ final deviceRepositoryProvider = Provider<DeviceRepository>(
 /// Starts push once signed in and keeps this device's token registered.
 /// Watch it from the signed-in shell to activate. Best-effort throughout —
 /// push is an optimisation, never a hard dependency.
-final pushRegistrationProvider = FutureProvider<void>((ref) async {
+final pushRegistrationProvider = FutureProvider.autoDispose<void>((ref) async {
   final push = ref.watch(pushMessagingServiceProvider);
   final devices = ref.watch(deviceRepositoryProvider);
   final logger = ref.watch(appLoggerProvider);

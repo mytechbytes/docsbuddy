@@ -29,7 +29,12 @@ abstract interface class AuthRepository {
   /// Verifies the recovery [token] sent to [email].
   Future<void> verifyResetCode({required String email, required String token});
 
+  /// After a verified reset code: sets the new password and signs the person in.
   Future<void> updatePassword(String newPassword);
+
+  /// Signed in: changes the password. The backend checks [current] itself, so a two-step account is not asked for its
+  /// second step again, and a wrong password is an `AuthFailure` (`invalidCredentials`) that changes nothing.
+  Future<void> changePassword({required String current, required String fresh});
 
   Future<void> signOut();
 }

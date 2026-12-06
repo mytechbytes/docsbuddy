@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../auth/presentation/password_texts.dart';
 import '../../../core/widgets/loader.dart';
 import '../../../core/widgets/app_text_field.dart';
 import '../../../core/widgets/buttons.dart';
@@ -80,10 +81,10 @@ class _ChangePasswordPageState extends ConsumerState<ChangePasswordPage> {
             icon: Icons.lock_outline,
             obscure: true,
             onChanged: (v) {
-              final (score, label) = passwordStrength(v);
+              final (score, _) = passwordStrength(v);
               setState(() {
                 _score = score;
-                _label = label;
+                _label = context.strengthLabel(score);
               });
             },
           ),

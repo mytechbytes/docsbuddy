@@ -3,10 +3,12 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/application/submit_controller.dart';
+import '../../../core/widgets/discard_guard.dart';
+import '../../../core/widgets/feedback.dart';
 import '../../../core/media/media_picker.dart';
 import '../../../core/widgets/adaptive_layout.dart';
 import '../../../core/widgets/app_text_field.dart';
-import '../../../core/widgets/feedback.dart';
 import '../../../core/widgets/step_flow.dart';
 import '../../documents/presentation/attachment_widgets.dart';
 import '../../settings/application/settings_providers.dart';
@@ -50,7 +52,7 @@ class _AddReminderPageState extends ConsumerState<AddReminderPage> {
   late final _provider = TextEditingController(text: widget.editing?.provider ?? '');
   late final _policyNo = TextEditingController(text: widget.editing?.policyNo ?? '');
   late final _cost = TextEditingController(
-      text: widget.editing?.cost == null ? '' : widget.editing!.cost!.toStringAsFixed(0));
+      text: widget.editing?.cost == null ? '' : amountForEditing(widget.editing!.cost!));
   late final _notes = TextEditingController(text: widget.editing?.notes ?? '');
   late ReminderKind _kind = widget.editing?.kind ?? ReminderKind.insurance;
   late Recurrence _recurrence = widget.editing?.recurrence ?? Recurrence.yearly;
@@ -83,11 +85,15 @@ class _AddReminderPageState extends ConsumerState<AddReminderPage> {
 
 
   Future<void> _pickDate() async {
+    // The picker asserts that the date shown lies between its limits: a date already further out than the usual
+    // range (an old, overdue reminder; one far ahead) widens them.
+    final earliest = DateTime.now().subtract(const Duration(days: 365));
+    final latest = DateTime.now().add(const Duration(days: 365 * 10));
     final picked = await showDatePicker(
       context: context,
       initialDate: _due,
-      firstDate: DateTime.now().subtract(const Duration(days: 365)),
-      lastDate: DateTime.now().add(const Duration(days: 365 * 10)),
+      firstDate: _due.isBefore(earliest) ? DateTime(_due.year, _due.month, _due.day) : earliest,
+      lastDate: _due.isAfter(latest) ? DateTime(_due.year, _due.month, _due.day) : latest,
     );
     if (picked != null) setState(() => _due = picked);
   }
@@ -109,9 +115,10 @@ class _AddReminderPageState extends ConsumerState<AddReminderPage> {
       cost: _cost.text,
       notes: _notes.text,
     );
+    Saved<Reminder>? saved;
     final ok = await runAction(
       context,
-      () => ref.read(reminderEditorControllerProvider.notifier).save(
+      () async => saved = await ref.read(reminderEditorControllerProvider.notifier).save(
             assetId: widget.assetId,
             draft: draft,
             editing: widget.editing,
@@ -119,7 +126,10 @@ class _AddReminderPageState extends ConsumerState<AddReminderPage> {
           ),
       loading: context.l10n.loadingSavingReminder,
     );
-    if (ok && mounted) Navigator.of(context).pop();
+    if (!ok || !mounted) return;
+    final result = saved;
+    if (result != null) context.reportLostUploads(failed: result.failedUploads, total: result.uploads);
+    Navigator.of(context).pop();
   }
 
   @override
@@ -128,7 +138,19 @@ class _AddReminderPageState extends ConsumerState<AddReminderPage> {
     final defaultOffsets = ref.watch(defaultNotifyOffsetsProvider);
     final offsets = _offsets ?? defaultOffsets.toSet();
 
-    return Scaffold(
+    return DiscardGuard(
+      step: _step,
+      firstStep: _stepType,
+      onStepBack: () => setState(() => _step--),
+      isDirty: () =>
+          !_isEdit &&
+          (_label.text.trim().isNotEmpty ||
+              _provider.text.trim().isNotEmpty ||
+              _policyNo.text.trim().isNotEmpty ||
+              _cost.text.trim().isNotEmpty ||
+              _notes.text.trim().isNotEmpty ||
+              _attachments.isNotEmpty),
+      child: Scaffold(
       backgroundColor: context.palette.background,
       appBar: AppBar(
         backgroundColor: context.palette.background,
@@ -192,7 +214,7 @@ class _AddReminderPageState extends ConsumerState<AddReminderPage> {
           ),
         ],
       ),
-    );
+    ));
   }
 
   // ── Step 1: reminder type ──

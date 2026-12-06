@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../catalog/application/catalog_providers.dart';
+import '../../../core/widgets/error_view.dart';
 import '../../../core/widgets/loader.dart';
 import '../../../core/widgets/adaptive_layout.dart';
 import '../../../core/widgets/feedback.dart';
@@ -33,7 +35,7 @@ class NotificationsPage extends ConsumerWidget {
       ),
       body: inbox.when(
         loading: () => LoadingView(message: context.l10n.loadingNotifications),
-        error: (e, _) => Center(child: Text(context.failureText(e))),
+        error: (e, _) => ErrorView(message: context.failureText(e), onRetry: () => ref.read(catalogRefresherProvider).all()),
         data: (box) {
           final overdue = box.overdue;
           final alerts = box.comingUp;

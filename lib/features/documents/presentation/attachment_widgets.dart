@@ -7,6 +7,7 @@ import 'package:share_plus/share_plus.dart';
 
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../../core/widgets/confirm_dialog.dart';
 import '../../../core/media/picked_media.dart';
 import '../../../core/widgets/adaptive_layout.dart';
 import '../../../core/widgets/feedback.dart';
@@ -337,11 +338,20 @@ class DocumentGrid extends ConsumerWidget {
             onTap: () => openDocument(context, ref, docs[i]),
             onShare: () => shareDocument(context, ref, docs[i]),
             onDelete: canDelete
-                ? () => runAction(
+                ? () async {
+                    final confirmed = await confirmDialog(
+                      context,
+                      title: context.l10n.docsDeleteTitle,
+                      message: context.l10n.docsDeleteMessage(docs[i].title),
+                      action: context.l10n.commonDelete,
+                    );
+                    if (!confirmed || !context.mounted) return;
+                    await runAction(
                       context,
                       () => ref.read(assetDocumentsControllerProvider(assetId)).delete(docs[i]),
                       loading: context.l10n.loadingDeletingDocument,
-                    )
+                    );
+                  }
                 : null,
           ),
         );

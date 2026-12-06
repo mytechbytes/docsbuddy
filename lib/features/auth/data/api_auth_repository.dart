@@ -45,9 +45,6 @@ class ApiAuthRepository implements AuthRepository {
   String? _resetToken;
   String? _resetEmail;
 
-  /// The password just given to sign in, kept for the one change of password that follows a check of the old one.
-  String? _lastPassword;
-
   @override
   Stream<bool> authStateChanges() => _client.session.changes.map((signedIn) {
         // Whoever signs in or out, nothing of the last person's is kept.
@@ -67,7 +64,6 @@ class ApiAuthRepository implements AuthRepository {
       case 'signed_in':
       case 'mfa_required':
         _family.reset();
-        _lastPassword = password;
         onSignedIn?.call();
       case 'verification_required':
         throw const AuthFailure('Check your email to confirm your address, then sign in.',
@@ -198,10 +194,14 @@ class ApiAuthRepository implements AuthRepository {
           }
           return;
         }
-        // Signed in: the old password was just checked by signing in with it.
-        await _client.post('/api/v1/profile/password',
-            body: {'currentPassword': _lastPassword ?? '', 'newPassword': newPassword});
-        _lastPassword = newPassword;
+        // Not after a reset code: that is `changePassword`.
+        throw const AuthFailure('Verify the code first.', reason: FailureReason.codeInvalid);
+      });
+
+  @override
+  Future<void> changePassword({required String current, required String fresh}) => guardApi(() async {
+        // The server checks the current password and ends the other sessions of the account.
+        await _client.post('/api/v1/profile/password', body: {'currentPassword': current, 'newPassword': fresh});
       });
 
   @override
@@ -216,7 +216,6 @@ class ApiAuthRepository implements AuthRepository {
           // Whatever the server says, this phone forgets the sign-in.
           logger?.warning('The server could not be told of the sign-out', error: e);
         } finally {
-          _lastPassword = null;
           _resetToken = null;
           await _client.session.clear();
         }

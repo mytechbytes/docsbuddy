@@ -25,4 +25,13 @@ abstract interface class FamilyRepository {
   Future<Family> acceptInvite(String code);
 
   Future<void> leaveFamily(String familyId);
+
+  /// Every family the person is in (the active one among them), for the switcher.
+  Future<List<Family>> myFamilies();
+
+  /// Makes [familyId] the family the app works in.
+  Future<void> switchFamily(String familyId);
+
+  /// Hands the family on to [userId]: they become its owner and the caller an admin (owner only).
+  Future<void> transferOwnership({required String familyId, required String userId});
 }

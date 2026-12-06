@@ -60,6 +60,8 @@ void main() {
 
     setUp(() async {
       auth = _MockAuth();
+      // Reading the profile starts watching the sign-in state, which is not what these tests are about.
+      when(() => auth.authStateChanges()).thenAnswer((_) => const Stream<bool>.empty());
       container = makeContainer(overrides: testOverrides(auth: auth));
       container.listen(changePasswordControllerProvider, (_, _) {});
       await container.read(profileProvider.future); // email: you@docsbuddy.app
@@ -72,28 +74,30 @@ void main() {
     test('validates before touching the backend', () async {
       await expectLater(submit('old', 'short'), throwsA(isA<ValidationFailure>()));
       await expectLater(submit('old', 'longenough', 'mismatch'), throwsA(isA<ValidationFailure>()));
-      verifyZeroInteractions(auth);
+      verifyNever(() => auth.changePassword(current: any(named: 'current'), fresh: any(named: 'fresh')));
+    });
+
+    test('the current password is always asked for', () async {
+      await expectLater(
+        submit('', 'longenough'),
+        throwsA(isA<AuthFailure>().having((f) => f.reason, 'reason', FailureReason.currentPasswordIncorrect)),
+      );
+      verifyNever(() => auth.changePassword(current: any(named: 'current'), fresh: any(named: 'fresh')));
     });
 
     test('a wrong current password is reported as such', () async {
-      when(() => auth.signInWithPassword(email: any(named: 'email'), password: any(named: 'password')))
-          .thenThrow(const AuthFailure('Invalid login credentials'));
+      when(() => auth.changePassword(current: any(named: 'current'), fresh: any(named: 'fresh')))
+          .thenThrow(const AuthFailure('Invalid login credentials', reason: FailureReason.invalidCredentials));
       await expectLater(
         submit('wrong', 'longenough'),
         throwsA(isA<AuthFailure>().having((f) => f.message, 'message', 'Current password is incorrect.')),
       );
-      verifyNever(() => auth.updatePassword(any()));
     });
 
-    test('re-authenticates then updates', () async {
-      when(() => auth.signInWithPassword(email: any(named: 'email'), password: any(named: 'password')))
-          .thenAnswer((_) async {});
-      when(() => auth.updatePassword('longenough')).thenAnswer((_) async {});
+    test('has the backend check the current password and change it, then ends the other sessions', () async {
+      when(() => auth.changePassword(current: 'current', fresh: 'longenough')).thenAnswer((_) async {});
       await submit('current', 'longenough');
-      verifyInOrder([
-        () => auth.signInWithPassword(email: 'you@docsbuddy.app', password: 'current'),
-        () => auth.updatePassword('longenough'),
-      ]);
+      verify(() => auth.changePassword(current: 'current', fresh: 'longenough')).called(1);
       expect(container.read(changePasswordControllerProvider), isA<AsyncData<void>>());
     });
   });

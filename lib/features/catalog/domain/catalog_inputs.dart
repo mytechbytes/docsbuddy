@@ -89,6 +89,9 @@ abstract class AssetDraft with _$AssetDraft {
   AssetInput toInput() {
     final trimmedName = name.trim();
     if (trimmedName.isEmpty) throw const ValidationFailure('Please enter a name.', reason: FailureReason.nameRequired);
+    if (!isAmountOrBlank(price)) {
+      throw const ValidationFailure('Enter the amount as a number.', reason: FailureReason.amountInvalid);
+    }
 
     // Fallback/custom types carry their name in typeName (no DB FK).
     final t = type;
@@ -143,7 +146,14 @@ abstract class ReminderDraft with _$ReminderDraft {
     @Default('') String notes,
   }) = _ReminderDraft;
 
-  ReminderInput toInput() => ReminderInput(
+  ReminderInput toInput() {
+    if (!isAmountOrBlank(cost)) {
+      throw const ValidationFailure('Enter the amount as a number.', reason: FailureReason.amountInvalid);
+    }
+    return _toInput();
+  }
+
+  ReminderInput _toInput() => ReminderInput(
         kind: kind,
         label: label.trim().isEmpty ? kind.label : label.trim(),
         dueDate: dueDate,
@@ -158,8 +168,45 @@ abstract class ReminderDraft with _$ReminderDraft {
 
 // ── Pure helpers ──
 
-/// Parses a user-typed amount ("42,000", " 4200.50 "); null when blank/invalid.
-double? parseAmount(String text) => double.tryParse(text.trim().replaceAll(',', ''));
+/// Parses a typed amount in any of the usual ways: `42,000`, `4200.50`, `12,50` (a decimal comma), `1.234,56`,
+/// `1 234,56`. Null when blank or not a number (`42k`).
+///
+/// The last separator is the decimal point unless it stands alone and is followed by three digits (`42,000`, `1.234`
+/// read as thousands when it is a comma; a lone dot is a decimal point, as in `4.500`), because money has at most
+/// two decimals.
+double? parseAmount(String text) {
+  var t = text.replaceAll(RegExp(r'[\s\u00A0\u202F\u2009]'), '');
+  if (t.isEmpty) return null;
+  final lastDot = t.lastIndexOf('.');
+  final lastComma = t.lastIndexOf(',');
+  String? decimal;
+  if (lastDot >= 0 && lastComma >= 0) {
+    decimal = lastDot > lastComma ? '.' : ',';
+  } else if (lastComma >= 0) {
+    final commas = ','.allMatches(t).length;
+    final after = t.length - lastComma - 1;
+    decimal = commas == 1 && after != 3 ? ',' : null; // `12,50` is a decimal comma, `42,000` and `1,23,456` group
+  } else if (lastDot >= 0) {
+    decimal = '.'.allMatches(t).length == 1 ? '.' : null; // `1.234.567` groups
+  }
+  if (decimal == null) {
+    t = t.replaceAll(RegExp(r'[.,]'), '');
+  } else {
+    final grouping = decimal == '.' ? ',' : '.';
+    t = t.replaceAll(grouping, '');
+    final parts = t.split(decimal);
+    if (parts.length != 2) return null;
+    t = '${parts[0].isEmpty ? '0' : parts[0]}.${parts[1]}';
+  }
+  if (!RegExp(r'^\d+(\.\d+)?$').hasMatch(t)) return null;
+  return double.tryParse(t);
+}
+
+/// True when [text] is blank (no amount given) or an amount [parseAmount] understands.
+bool isAmountOrBlank(String text) => text.trim().isEmpty || parseAmount(text) != null;
+
+/// An amount as it is shown for editing: whole numbers without decimals, others with their two.
+String amountForEditing(double amount) => amount == amount.roundToDouble() ? amount.toStringAsFixed(0) : amount.toStringAsFixed(2);
 
 /// Notify offsets, largest (earliest) first.
 List<int> sortedOffsets(Iterable<int> offsets) => offsets.toList()..sort((a, b) => b.compareTo(a));

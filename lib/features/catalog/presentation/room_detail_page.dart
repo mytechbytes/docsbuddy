@@ -1,3 +1,6 @@
+import '../../family/application/family_controller.dart';
+import '../../../core/widgets/error_view.dart';
+import '../../../core/widgets/text_prompt.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -34,7 +37,7 @@ class RoomDetailPage extends ConsumerWidget {
       ),
       body: detail.when(
         loading: () => LoadingView(message: context.l10n.loadingRoom),
-        error: (e, _) => Center(child: Text(context.failureText(e))),
+        error: (e, _) => ErrorView(message: context.failureText(e), onRetry: () => ref.read(catalogRefresherProvider).all()),
         data: (d) {
           if (d == null) {
             return Center(child: Text(context.l10n.catalogRoomNotFound, style: TextStyle(color: context.palette.textMuted)));
@@ -115,7 +118,9 @@ class RoomDetailPage extends ConsumerWidget {
           );
         },
       ),
-      floatingActionButton: FloatingActionButton.extended(
+      floatingActionButton: !ref.watch(canEditProvider)
+          ? null
+          : FloatingActionButton.extended(
         backgroundColor: context.palette.accent,
         onPressed: () {
           final room = ref.read(roomDetailProvider(locationId)).value?.room;
@@ -128,23 +133,13 @@ class RoomDetailPage extends ConsumerWidget {
   }
 
   Future<void> _rename(BuildContext context, WidgetRef ref, Location room) async {
-    final controller = TextEditingController(text: room.name);
-    final name = await showDialog<String>(
-      context: context,
-      builder: (context) => AlertDialog(
-        backgroundColor: context.palette.surface,
-        title: Text(context.l10n.catalogRenameRoom, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
-        content: TextField(controller: controller, autofocus: true),
-        actions: [
-          TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(context.l10n.commonCancel)),
-          TextButton(
-              onPressed: () => Navigator.of(context).pop(controller.text.trim()),
-              child: Text(context.l10n.commonSave, style: const TextStyle(fontWeight: FontWeight.w700))),
-        ],
-      ),
+    final name = await showTextPrompt(
+      context,
+      title: context.l10n.catalogRenameRoom,
+      confirmLabel: context.l10n.commonSave,
+      initialText: room.name,
     );
-    controller.dispose();
-    if (name == null || !context.mounted) return;
+    if (name == null || name.isEmpty || !context.mounted) return;
     await runAction(
       context,
       () => ref.read(locationsProvider.notifier).rename(room, name),

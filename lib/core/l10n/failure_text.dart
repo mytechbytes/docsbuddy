@@ -11,6 +11,8 @@ String localizeFailure(AppLocalizations l10n, Object error) {
     FailureReason.unknown => l10n.errorUnknown,
     FailureReason.notSignedIn => l10n.errorNotSignedIn,
     FailureReason.nameRequired => l10n.errorNameRequired,
+    FailureReason.amountInvalid => l10n.errorAmountInvalid,
+    FailureReason.mediaAccessDenied => l10n.errorMediaAccessDenied,
     FailureReason.roomNameRequired => l10n.errorRoomNameRequired,
     FailureReason.familyNameRequired => l10n.errorFamilyNameRequired,
     FailureReason.inviteCodeInvalid => l10n.errorInviteCodeInvalid,

@@ -20,7 +20,13 @@ void authFlows() {
       await ui.press(l.authCreateAccountCta);
       expect(ui.location, AppRoutes.signUp);
 
-      // Nothing filled in.
+      // The terms box starts unticked: consent is never given by default.
+      await ui.press(l.authCreateAccountCta);
+      await ui.expectMessage(l.errorTermsRequired);
+      expect(find.byIcon(Icons.check), findsNothing);
+      await ui.tap(find.byKey(const Key('termsCheckbox')));
+
+      // Nothing else filled in.
       await ui.press(l.authCreateAccountCta);
       await ui.expectMessage('Please enter your name.');
 
@@ -35,13 +41,12 @@ void authFlows() {
       await ui.expectMessage('Password must be at least 8 characters.');
 
       await ui.enter(ui.field(l.commonPassword), testPassword);
-      // Un-tick the terms box (the 20×20 box before the sentence).
-      await ui.tap(find.byIcon(Icons.check));
+      await ui.tap(find.byKey(const Key('termsCheckbox'))); // un-tick: refused
       await ui.press(l.authCreateAccountCta);
       await ui.expectMessage(l.errorTermsRequired);
       expect(ui.location, AppRoutes.signUp);
 
-      await ui.tap(find.byWidgetPredicate((w) => w is Container && w.constraints?.maxWidth == 20));
+      await ui.tap(find.byKey(const Key('termsCheckbox')));
       await ui.press(l.authCreateAccountCta);
       expect(ui.location, AppRoutes.dashboard);
       expect(find.text(l.dashboardUpcoming), findsOneWidget);

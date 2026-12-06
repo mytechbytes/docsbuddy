@@ -93,6 +93,33 @@ class AppLocalizationsZh extends AppLocalizations {
   String get authTermsOfService => '服务条款';
 
   @override
+  String get authCheckEmailToConfirm => '账户已创建。请查看邮箱确认地址，然后登录。';
+
+  @override
+  String get passwordHintStart => '请使用至少 8 个字符，包含数字和符号。';
+
+  @override
+  String get passwordHintFair => '一般 — 请添加大写字母或符号。';
+
+  @override
+  String get passwordHintStrong => '很强 — 继续努力可达到极佳。';
+
+  @override
+  String get passwordHintExcellent => '密码极佳。';
+
+  @override
+  String get passwordStrengthWeak => '弱';
+
+  @override
+  String get passwordStrengthFair => '一般';
+
+  @override
+  String get passwordStrengthGood => '良好';
+
+  @override
+  String get passwordStrengthExcellent => '极佳';
+
+  @override
   String get authPrivacyPolicy => '隐私政策';
 
   @override
@@ -199,6 +226,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsTestNotification => '发送测试通知';
 
   @override
+  String get settingsPrefsLoadFailed => '无法加载通知设置。';
+
+  @override
   String get settingsTestNotificationSent => '已发送测试通知。';
 
   @override
@@ -256,6 +286,12 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get errorNameRequired => '请输入名称。';
+
+  @override
+  String get errorAmountInvalid => '请将金额输入为数字，例如 4200.50。';
+
+  @override
+  String get errorMediaAccessDenied => 'DocsBuddy 无法使用相机或照片。请在手机设置中允许访问，然后重试。';
 
   @override
   String get errorRoomNameRequired => '请为房间命名。';
@@ -357,6 +393,30 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get commonRetry => '重试';
+
+  @override
+  String get discardTitle => '放弃已输入的内容？';
+
+  @override
+  String get discardMessage => '现在离开将丢失已输入的信息。';
+
+  @override
+  String get discardAction => '放弃';
+
+  @override
+  String get mediaTakePhoto => '拍照';
+
+  @override
+  String get mediaChooseFromGallery => '从相册选择';
+
+  @override
+  String get mediaBrowseFiles => '浏览文件';
+
+  @override
+  String get mediaScanWithCamera => '用相机扫描';
+
+  @override
+  String get mediaPhotosFromGallery => '相册中的照片';
 
   @override
   String get commonView => '查看';
@@ -664,6 +724,14 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get docsDeleteTitle => '删除文档？';
+
+  @override
+  String docsDeleteMessage(String name) {
+    return '“$name”将被删除，此操作无法撤销。';
+  }
+
+  @override
   String get catalogNoAssets => '还没有物品。点按“添加物品”。';
 
   @override
@@ -961,6 +1029,29 @@ class AppLocalizationsZh extends AppLocalizations {
   String get familyChangeRole => '更改角色';
 
   @override
+  String get familySwitch => '切换家庭';
+
+  @override
+  String get familySwitchTitle => '您的家庭';
+
+  @override
+  String get familyMakeOwner => '设为所有者';
+
+  @override
+  String get familyMakeOwnerTitle => '转让所有权？';
+
+  @override
+  String familyMakeOwnerMessage(String name) {
+    return '$name 将成为该家庭的所有者，您将继续担任管理员。';
+  }
+
+  @override
+  String get loadingTransferringOwnership => '正在转让所有权…';
+
+  @override
+  String get loadingSwitchingFamily => '正在切换家庭…';
+
+  @override
   String get familyRemoveFromFamily => '移出家庭';
 
   @override
@@ -1012,13 +1103,26 @@ class AppLocalizationsZh extends AppLocalizations {
   String get profileNotificationPrefs => '通知偏好';
 
   @override
+  String get profileDeleteAccount => '删除账户';
+
+  @override
+  String get profileDeleteAccountTitle => '删除您的账户？';
+
+  @override
+  String get profileDeleteAccountMessage =>
+      '您的账户将被永久删除。如果您是有其他成员的家庭的所有者，请先将其转交给其中一位成员。此操作无法撤销。';
+
+  @override
+  String get loadingDeletingAccount => '正在删除您的账户…';
+
+  @override
   String get profileManagedInSettings => '在设置中管理';
 
   @override
   String get profileDisplayName => '显示名称';
 
   @override
-  String get profilePhone => '手机号（用于 WhatsApp 提醒）';
+  String get profilePhone => '手机号码';
 
   @override
   String get profileDocuments => '文件';
@@ -1271,8 +1375,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get onboardingTitle3 => '智能提醒，提前数周';
 
   @override
-  String get onboardingBody3 =>
-      '可设置提前 60 / 30 / 7 / 1 天的提醒。推送、邮件或 WhatsApp，由你选择。';
+  String get onboardingBody3 => '选择提醒时间：提前 60、30、7 或 1 天，以手机通知提醒。';
 
   @override
   String get onboardingEyebrow4 => '共同管理';
@@ -1568,6 +1671,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get lockPromptEnable => '请验证身份以开启应用锁';
+
+  @override
+  String get lockPromptDisable => '确认以关闭应用锁';
 
   @override
   String get lockToggleFace => '使用 Face ID 锁定';

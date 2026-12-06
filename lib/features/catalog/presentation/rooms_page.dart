@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../application/catalog_providers.dart';
+import '../../family/application/family_controller.dart';
+import '../../../core/widgets/error_view.dart';
 import '../../../core/widgets/loader.dart';
 import '../../../core/media/media_picker.dart';
 import '../../../core/widgets/adaptive_layout.dart';
@@ -59,7 +62,9 @@ class _RoomsPageState extends ConsumerState<RoomsPage> {
         elevation: 0,
         title: Text(context.l10n.navRooms, style: TextStyle(fontWeight: FontWeight.w800, color: context.palette.text)),
       ),
-      floatingActionButton: FloatingActionButton(
+      floatingActionButton: !ref.watch(canEditProvider)
+          ? null
+          : FloatingActionButton(
         // Tabs share an IndexedStack, so the default hero tag would collide.
         heroTag: null,
         onPressed: _openAddRoomSheet,
@@ -70,7 +75,7 @@ class _RoomsPageState extends ConsumerState<RoomsPage> {
       ),
       body: locations.when(
         loading: () => LoadingView(message: context.l10n.loadingRooms),
-        error: (e, _) => Center(child: Text(context.failureText(e))),
+        error: (e, _) => ErrorView(message: context.failureText(e), onRetry: () => ref.read(catalogRefresherProvider).all()),
         data: (list) {
           return Column(
             children: [

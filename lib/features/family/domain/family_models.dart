@@ -14,6 +14,13 @@ enum FamilyRole {
 
   bool get canManageMembers => this == owner || this == admin;
 
+  /// May pass on a code to bring somebody in (owner and admin).
+  bool get canInvite => canManageMembers;
+
+  /// May add, change and remove the family's assets, services and documents (everyone but a viewer).
+
+  bool get canEdit => this != viewer;
+
   /// Roles an admin can assign (the owner role is never assignable).
   static const assignable = [admin, member, viewer];
 
@@ -67,6 +74,11 @@ abstract class FamilyView with _$FamilyView {
   }) = _FamilyView;
 
   bool get hasFamily => family != null;
+
+  /// Whether the caller may change the family's things. True until the members are known: the server decides.
+  bool get canEdit => me?.role.canEdit ?? true;
+
+  bool get canInvite => me?.role.canInvite ?? false;
 
   FamilyMember? get me => members.where((m) => m.userId == myUserId).firstOrNull;
 

@@ -93,6 +93,34 @@ class AppLocalizationsAr extends AppLocalizations {
   String get authTermsOfService => 'شروط الخدمة';
 
   @override
+  String get authCheckEmailToConfirm =>
+      'تم إنشاء الحساب. تحقق من بريدك الإلكتروني لتأكيد عنوانك، ثم سجّل الدخول.';
+
+  @override
+  String get passwordHintStart => 'استخدم 8 أحرف أو أكثر مع رقم ورمز.';
+
+  @override
+  String get passwordHintFair => 'مقبولة — أضف حرفًا كبيرًا أو رمزًا.';
+
+  @override
+  String get passwordHintStrong => 'قوية — واصل لتصبح ممتازة.';
+
+  @override
+  String get passwordHintExcellent => 'كلمة مرور ممتازة.';
+
+  @override
+  String get passwordStrengthWeak => 'ضعيفة';
+
+  @override
+  String get passwordStrengthFair => 'مقبولة';
+
+  @override
+  String get passwordStrengthGood => 'جيدة';
+
+  @override
+  String get passwordStrengthExcellent => 'ممتازة';
+
+  @override
   String get authPrivacyPolicy => 'سياسة الخصوصية';
 
   @override
@@ -199,6 +227,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settingsTestNotification => 'إرسال إشعار تجريبي';
 
   @override
+  String get settingsPrefsLoadFailed => 'تعذّر تحميل إعدادات الإشعارات.';
+
+  @override
   String get settingsTestNotificationSent => 'تم إرسال إشعار تجريبي.';
 
   @override
@@ -261,6 +292,13 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get errorNameRequired => 'يُرجى إدخال اسم.';
+
+  @override
+  String get errorAmountInvalid => 'أدخل المبلغ كرقم، مثل 4200.50.';
+
+  @override
+  String get errorMediaAccessDenied =>
+      'لا يستطيع DocsBuddy استخدام الكاميرا أو الصور. اسمح بالوصول من إعدادات الهاتف ثم حاول مجددًا.';
 
   @override
   String get errorRoomNameRequired => 'يُرجى تسمية الغرفة.';
@@ -365,6 +403,30 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get commonRetry => 'إعادة المحاولة';
+
+  @override
+  String get discardTitle => 'تجاهل ما كتبته؟';
+
+  @override
+  String get discardMessage => 'المغادرة الآن تعني ضياع التفاصيل التي أدخلتها.';
+
+  @override
+  String get discardAction => 'تجاهل';
+
+  @override
+  String get mediaTakePhoto => 'التقاط صورة';
+
+  @override
+  String get mediaChooseFromGallery => 'اختيار من المعرض';
+
+  @override
+  String get mediaBrowseFiles => 'تصفح الملفات';
+
+  @override
+  String get mediaScanWithCamera => 'المسح بالكاميرا';
+
+  @override
+  String get mediaPhotosFromGallery => 'صور من المعرض';
 
   @override
   String get commonView => 'عرض';
@@ -687,6 +749,14 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get docsDeleteTitle => 'حذف المستند؟';
+
+  @override
+  String docsDeleteMessage(String name) {
+    return 'سيتم حذف «$name». لا يمكن التراجع عن ذلك.';
+  }
+
+  @override
   String get catalogNoAssets => 'لا توجد ممتلكات بعد. اضغط «إضافة ممتلك».';
 
   @override
@@ -997,6 +1067,29 @@ class AppLocalizationsAr extends AppLocalizations {
   String get familyChangeRole => 'تغيير الدور';
 
   @override
+  String get familySwitch => 'تبديل العائلة';
+
+  @override
+  String get familySwitchTitle => 'عائلاتك';
+
+  @override
+  String get familyMakeOwner => 'تعيين كمالك';
+
+  @override
+  String get familyMakeOwnerTitle => 'نقل الملكية؟';
+
+  @override
+  String familyMakeOwnerMessage(String name) {
+    return 'يصبح $name مالك هذه العائلة وتبقى أنت مشرفًا.';
+  }
+
+  @override
+  String get loadingTransferringOwnership => 'جارٍ نقل الملكية…';
+
+  @override
+  String get loadingSwitchingFamily => 'جارٍ تبديل العائلة…';
+
+  @override
   String get familyRemoveFromFamily => 'إزالة من العائلة';
 
   @override
@@ -1052,13 +1145,26 @@ class AppLocalizationsAr extends AppLocalizations {
   String get profileNotificationPrefs => 'تفضيلات الإشعارات';
 
   @override
+  String get profileDeleteAccount => 'حذف الحساب';
+
+  @override
+  String get profileDeleteAccountTitle => 'حذف حسابك؟';
+
+  @override
+  String get profileDeleteAccountMessage =>
+      'سيُحذف حسابك نهائيًا. إذا كنت مالك عائلة فيها آخرون، فانقل الملكية إلى أحدهم أولًا. لا يمكن التراجع عن ذلك.';
+
+  @override
+  String get loadingDeletingAccount => 'جارٍ حذف حسابك…';
+
+  @override
   String get profileManagedInSettings => 'تُدار من الإعدادات';
 
   @override
   String get profileDisplayName => 'الاسم المعروض';
 
   @override
-  String get profilePhone => 'الهاتف (لتذكيرات واتساب)';
+  String get profilePhone => 'رقم الهاتف';
 
   @override
   String get profileDocuments => 'المستندات';
@@ -1326,7 +1432,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get onboardingBody3 =>
-      'اضبط تنبيهات قبل 60 / 30 / 7 / 1 يوم. إشعارات دفع أو بريد إلكتروني أو واتساب — القرار لك.';
+      'اختر موعد التذكير: قبل 60 أو 30 أو 7 أو يوم واحد، كإشعار على هاتفك.';
 
   @override
   String get onboardingEyebrow4 => 'معًا';
@@ -1633,6 +1739,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get lockPromptEnable => 'أكّد لتفعيل قفل التطبيق';
+
+  @override
+  String get lockPromptDisable => 'أكّد لإيقاف قفل التطبيق';
 
   @override
   String get lockToggleFace => 'القفل باستخدام Face ID';

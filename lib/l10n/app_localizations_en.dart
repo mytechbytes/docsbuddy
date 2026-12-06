@@ -93,6 +93,34 @@ class AppLocalizationsEn extends AppLocalizations {
   String get authTermsOfService => 'Terms of Service';
 
   @override
+  String get authCheckEmailToConfirm =>
+      'Account created. Check your email to confirm your address, then sign in.';
+
+  @override
+  String get passwordHintStart => 'Use 8+ chars with a number and symbol.';
+
+  @override
+  String get passwordHintFair => 'Fair — add an uppercase letter or symbol.';
+
+  @override
+  String get passwordHintStrong => 'Strong — keep going for excellent.';
+
+  @override
+  String get passwordHintExcellent => 'Excellent password.';
+
+  @override
+  String get passwordStrengthWeak => 'Weak';
+
+  @override
+  String get passwordStrengthFair => 'Fair';
+
+  @override
+  String get passwordStrengthGood => 'Good';
+
+  @override
+  String get passwordStrengthExcellent => 'Excellent';
+
+  @override
   String get authPrivacyPolicy => 'Privacy Policy';
 
   @override
@@ -199,6 +227,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsTestNotification => 'Send test notification';
 
   @override
+  String get settingsPrefsLoadFailed =>
+      'Couldn’t load your notification settings.';
+
+  @override
   String get settingsTestNotificationSent => 'Sent a test notification.';
 
   @override
@@ -262,6 +294,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get errorNameRequired => 'Please enter a name.';
+
+  @override
+  String get errorAmountInvalid =>
+      'Enter the amount as a number, such as 4200.50.';
+
+  @override
+  String get errorMediaAccessDenied =>
+      'DocsBuddy can’t use the camera or photos. Allow access in your phone’s Settings, then try again.';
 
   @override
   String get errorRoomNameRequired => 'Please name the room.';
@@ -371,6 +411,31 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get commonRetry => 'Retry';
+
+  @override
+  String get discardTitle => 'Discard what you typed?';
+
+  @override
+  String get discardMessage =>
+      'Leaving now means the details you entered are lost.';
+
+  @override
+  String get discardAction => 'Discard';
+
+  @override
+  String get mediaTakePhoto => 'Take photo';
+
+  @override
+  String get mediaChooseFromGallery => 'Choose from gallery';
+
+  @override
+  String get mediaBrowseFiles => 'Browse files';
+
+  @override
+  String get mediaScanWithCamera => 'Scan with camera';
+
+  @override
+  String get mediaPhotosFromGallery => 'Photos from gallery';
 
   @override
   String get commonView => 'View';
@@ -684,6 +749,14 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get docsDeleteTitle => 'Delete document?';
+
+  @override
+  String docsDeleteMessage(String name) {
+    return '“$name” will be removed. This can\'t be undone.';
+  }
+
+  @override
   String get catalogNoAssets => 'No assets yet. Tap “Add asset”.';
 
   @override
@@ -988,6 +1061,29 @@ class AppLocalizationsEn extends AppLocalizations {
   String get familyChangeRole => 'Change role';
 
   @override
+  String get familySwitch => 'Switch family';
+
+  @override
+  String get familySwitchTitle => 'Your families';
+
+  @override
+  String get familyMakeOwner => 'Make owner';
+
+  @override
+  String get familyMakeOwnerTitle => 'Hand over ownership?';
+
+  @override
+  String familyMakeOwnerMessage(String name) {
+    return '$name becomes the owner of this family, and you stay on as an admin.';
+  }
+
+  @override
+  String get loadingTransferringOwnership => 'Handing over ownership…';
+
+  @override
+  String get loadingSwitchingFamily => 'Switching family…';
+
+  @override
   String get familyRemoveFromFamily => 'Remove from family';
 
   @override
@@ -1040,13 +1136,26 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profileNotificationPrefs => 'Notification preferences';
 
   @override
+  String get profileDeleteAccount => 'Delete account';
+
+  @override
+  String get profileDeleteAccountTitle => 'Delete your account?';
+
+  @override
+  String get profileDeleteAccountMessage =>
+      'Your account is deleted for good. If you own a family with other people in it, hand it on to one of them first. This can’t be undone.';
+
+  @override
+  String get loadingDeletingAccount => 'Deleting your account…';
+
+  @override
   String get profileManagedInSettings => 'Managed in Settings';
 
   @override
   String get profileDisplayName => 'Display name';
 
   @override
-  String get profilePhone => 'Phone (for WhatsApp reminders)';
+  String get profilePhone => 'Phone number';
 
   @override
   String get profileDocuments => 'Documents';
@@ -1310,7 +1419,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get onboardingBody3 =>
-      'Configure 60 / 30 / 7 / 1-day alerts. Push, email or WhatsApp — your choice.';
+      'Choose when to be reminded: 60, 30, 7 or 1 day ahead, as a notification on your phone.';
 
   @override
   String get onboardingEyebrow4 => 'Together';
@@ -1612,6 +1721,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get lockPromptEnable => 'Confirm to turn on app lock';
+
+  @override
+  String get lockPromptDisable => 'Confirm to turn off app lock';
 
   @override
   String get lockToggleFace => 'Lock with Face ID';

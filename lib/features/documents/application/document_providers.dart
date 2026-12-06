@@ -1,3 +1,4 @@
+import '../../auth/application/auth_providers.dart';
 import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -12,8 +13,15 @@ final documentRepositoryProvider = Provider<DocumentRepository>(
   (ref) => throw UnimplementedError('documentRepositoryProvider must be overridden'),
 );
 
+/// The repository, read again when somebody else signs in ([sessionEpochProvider]).
+DocumentRepository _documents(Ref ref) {
+  ref.watch(sessionEpochProvider);
+  return ref.watch(documentRepositoryProvider);
+}
+
+
 final assetDocumentsProvider = FutureProvider.family<List<DocumentMeta>, String>((ref, assetId) {
-  return ref.watch(documentRepositoryProvider).forAsset(assetId);
+  return _documents(ref).forAsset(assetId);
 });
 
 final serviceDocumentsProvider =
@@ -26,14 +34,14 @@ final serviceDocumentsProvider =
 /// don't re-sign on every rebuild. Null when files aren't viewable (offline).
 final documentUrlProvider = FutureProvider.family<String?, DocumentMeta>((ref, doc) async {
   try {
-    return await ref.watch(documentRepositoryProvider).viewUrl(doc);
+    return await _documents(ref).viewUrl(doc);
   } catch (e) {
     ref.read(appLoggerProvider).info('No preview URL for ${doc.id}: $e');
     return null;
   }
 });
 
-final documentCountProvider = FutureProvider<int>((ref) => ref.watch(documentRepositoryProvider).countAll());
+final documentCountProvider = FutureProvider<int>((ref) => _documents(ref).countAll());
 
 /// Document actions for one asset. Methods throw `AppFailure`.
 class AssetDocumentsController {
@@ -65,7 +73,10 @@ class AssetDocumentsController {
         failed++;
       }
     }
-    if (files.isNotEmpty) _ref.invalidate(assetDocumentsProvider(assetId));
+    if (files.isNotEmpty) {
+      _ref.invalidate(assetDocumentsProvider(assetId));
+      _ref.invalidate(documentCountProvider);
+    }
     return failed;
   }
 
@@ -82,6 +93,7 @@ class AssetDocumentsController {
   Future<void> delete(DocumentMeta doc) async {
     await _repo.delete(doc);
     _ref.invalidate(assetDocumentsProvider(assetId));
+    _ref.invalidate(documentCountProvider);
   }
 
   Future<String> viewUrl(DocumentMeta doc) => _repo.viewUrl(doc);

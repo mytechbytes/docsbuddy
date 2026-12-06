@@ -51,6 +51,8 @@ final routerProvider = Provider<GoRouter>((ref) {
 
       if (!seenOnboarding) return atOnboarding ? null : AppRoutes.onboarding;
       if (!signedIn) return inAuth ? null : AppRoutes.signIn;
+      // Signed in by the emailed code, but the new password is not chosen yet: stay in the reset screens.
+      if (inAuth && ref.read(passwordRecoveryProvider)) return null;
       // Signed in: keep out of onboarding/auth.
       if (atOnboarding || inAuth) return AppRoutes.dashboard;
       return null;

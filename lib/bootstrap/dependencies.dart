@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kReleaseMode;
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_riverpod/misc.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -26,10 +27,17 @@ export 'backend_module.dart' show BackendModule, backendOverrides;
 
 /// Builds the backend selected by `--dart-define=BACKEND=...` (see [Env]).
 /// Adding a backend = one enum value + one case here + its module.
-Future<BackendModule> createBackend(BackendKind kind, {required AppLogger logger}) async => switch (kind) {
-      BackendKind.api => await ApiBackend.initialize(logger: logger),
-      BackendKind.fake => FakeBackend(),
-    };
+Future<BackendModule> createBackend(BackendKind kind, {required AppLogger logger}) async {
+  // The in-memory demo backend accepts any password. A release build that reached it only because nobody gave it a server
+  // address would be a build that signs anyone in: it refuses to start instead.
+  if (kind == BackendKind.fake && kReleaseMode && !Env.backendWasChosen) {
+    throw StateError('This build has no server address (API_BASE_URL).');
+  }
+  return switch (kind) {
+    BackendKind.api => await ApiBackend.initialize(logger: logger),
+    BackendKind.fake => FakeBackend(),
+  };
+}
 
 /// Device and platform services — identical whichever backend is active.
 List<Override> platformOverrides(

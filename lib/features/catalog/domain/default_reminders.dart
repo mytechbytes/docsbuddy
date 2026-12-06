@@ -16,7 +16,10 @@ List<ReminderInput> expandDefaultReminders(
   var sawAmc = false;
 
   for (final d in category?.defaults ?? const <DefaultReminder>[]) {
-    var due = DateTime(base.year, base.month + d.startMonths, base.day);
+    // Every due date is counted from the purchase date itself, so that a month-end clamped once (31 Aug → 28 Feb)
+    // returns to the 31st when the month has one.
+    var months = d.startMonths;
+    var due = addMonthsClamped(base, months);
     if (d.kind == ReminderKind.amc && amcDate != null) {
       due = amcDate;
       sawAmc = true;
@@ -24,7 +27,8 @@ List<ReminderInput> expandDefaultReminders(
       if (!due.isAfter(today)) continue; // expired one-off (e.g. old warranty)
     } else {
       while (!due.isAfter(today)) {
-        due = DateTime(due.year, due.month + d.recurrence.stepMonths, due.day);
+        months += d.recurrence.stepMonths;
+        due = addMonthsClamped(base, months);
       }
     }
     out.add(ReminderInput(kind: d.kind, label: d.label, dueDate: due, recurrence: d.recurrence));

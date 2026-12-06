@@ -58,12 +58,14 @@ class FamilyOverview extends StatelessWidget {
     required this.onLeave,
     required this.onChangeRole,
     required this.onRemove,
+    this.onMakeOwner,
   });
   final FamilyView view;
   final VoidCallback onInvite;
   final VoidCallback onLeave;
   final ValueChanged<FamilyMember> onChangeRole;
   final ValueChanged<FamilyMember> onRemove;
+  final ValueChanged<FamilyMember>? onMakeOwner;
 
   @override
   Widget build(BuildContext context) {
@@ -111,10 +113,13 @@ class FamilyOverview extends StatelessWidget {
             canManage: view.canManage(m),
             onChangeRole: () => onChangeRole(m),
             onRemove: () => onRemove(m),
+            onMakeOwner: onMakeOwner == null || view.me?.role != FamilyRole.owner ? null : () => onMakeOwner!(m),
           ),
         const SizedBox(height: 22),
-        PrimaryButton(label: context.l10n.familyInviteMember, onPressed: onInvite),
-        const SizedBox(height: 8),
+        if (view.canInvite) ...[
+          PrimaryButton(label: context.l10n.familyInviteMember, onPressed: onInvite),
+          const SizedBox(height: 8),
+        ],
         TextButton(
           onPressed: onLeave,
           child: Text(context.l10n.familyLeaveFamily, style: TextStyle(color: context.palette.danger, fontWeight: FontWeight.w700)),
@@ -130,11 +135,15 @@ class MemberTile extends StatelessWidget {
     required this.canManage,
     required this.onChangeRole,
     required this.onRemove,
+    this.onMakeOwner,
   });
   final FamilyMember member;
   final bool canManage;
   final VoidCallback onChangeRole;
   final VoidCallback onRemove;
+
+  /// Given only to the owner: hands the family on to this person.
+  final VoidCallback? onMakeOwner;
 
   Future<void> _launch(BuildContext context, Uri uri) async {
     final ok = await launchUrl(uri, mode: LaunchMode.externalApplication);
@@ -222,9 +231,14 @@ class MemberTile extends StatelessWidget {
   Widget _menu(BuildContext context) => PopupMenuButton<String>(
         padding: EdgeInsets.zero,
         icon: Icon(Icons.more_vert, size: 18, color: context.palette.textMuted),
-        onSelected: (v) => v == 'role' ? onChangeRole() : onRemove(),
+        onSelected: (v) => switch (v) {
+          'role' => onChangeRole(),
+          'owner' => onMakeOwner?.call(),
+          _ => onRemove(),
+        },
         itemBuilder: (_) => [
           PopupMenuItem(value: 'role', child: Text(context.l10n.familyChangeRole)),
+          if (onMakeOwner != null) PopupMenuItem(value: 'owner', child: Text(context.l10n.familyMakeOwner)),
           PopupMenuItem(value: 'remove', child: Text(context.l10n.familyRemoveFromFamily, style: TextStyle(color: context.palette.danger))),
         ],
       );
