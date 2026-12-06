@@ -17,10 +17,10 @@ enum AppFeature {
   /// with its Meta API secrets and the daily cron.
   whatsappReminders(live: bool.fromEnvironment('FEATURE_WHATSAPP_REMINDERS')),
 
-  /// "Continue with Apple". Needs the Apple Services ID and its Supabase setup.
+  /// "Continue with Apple". Needs the Apple Services ID and its setup on the server.
   appleSignIn(live: bool.fromEnvironment('FEATURE_APPLE_SIGN_IN')),
 
-  /// "Continue with Microsoft". Needs the Entra app and its Supabase setup.
+  /// "Continue with Microsoft". Needs the Entra app and its setup on the server.
   microsoftSignIn(live: bool.fromEnvironment('FEATURE_MICROSOFT_SIGN_IN'));
 
   const AppFeature({required this.live});

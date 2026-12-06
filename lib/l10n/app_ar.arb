@@ -486,5 +486,14 @@
   "lockUnavailableBody": "لم يتم ضبط قفل للشاشة على هذا الجهاز، لذلك لا يمكن قفل التطبيق.",
   "lockTurnOff": "إيقاف قفل التطبيق",
   "lockError": "تعذّر التحقق من هويتك. يُرجى المحاولة مرة أخرى.",
-  "featureComingSoon": "قريبًا"
+  "featureComingSoon": "قريبًا",
+  "commonContinue": "متابعة",
+  "securityProofTitle": "أكّد أنك أنت",
+  "securityProofBody": "أدخل كلمة المرور للمتابعة.",
+  "securityProofBodyWithCode": "أدخل كلمة المرور ورمزًا من تطبيق المصادقة (أو رمز استرداد) للمتابعة.",
+  "securityPasswordLabel": "كلمة المرور",
+  "securityRecoveryTitle": "احفظ رموز الاسترداد",
+  "securityRecoveryBody": "إذا فقدت تطبيق المصادقة، يعمل كل رمز من هذه مرة واحدة بدل الرمز. تظهر الآن فقط.",
+  "securityCopyCodes": "نسخ الرموز",
+  "securityCodesCopied": "تم نسخ الرموز."
 }

@@ -82,21 +82,23 @@ class SecurityActions {
 
   SecurityRepository get _repo => _ref.read(securityRepositoryProvider);
 
-  Future<TotpEnrollment> startTotpEnrollment() => _repo.enrollTotp();
+  Future<TotpEnrollment> startTotpEnrollment({String? password}) => _repo.enrollTotp(currentPassword: password);
 
-  Future<void> confirmTotp(TotpEnrollment enrollment, String code) async {
-    await _repo.verifyTotp(factorId: enrollment.factorId, code: code);
+  /// Answers the recovery codes, which the server shows once.
+  Future<List<String>> confirmTotp(TotpEnrollment enrollment, String code) async {
+    final codes = await _repo.verifyTotp(factorId: enrollment.factorId, code: code);
     _ref.invalidate(securityStatusProvider);
+    return codes;
   }
 
   /// Call when the enrollment sheet closes (verified or not).
   void enrollmentFinished() => _ref.invalidate(securityStatusProvider);
 
-  Future<void> disableTotp() async {
+  Future<void> disableTotp({String? password, String? code}) async {
     final factorId = _ref.read(securityStatusProvider).value?.totpFactorId;
     if (factorId == null) return;
     try {
-      await _repo.disableTotp(factorId);
+      await _repo.disableTotp(factorId, currentPassword: password, code: code);
     } finally {
       _ref.invalidate(securityStatusProvider);
     }

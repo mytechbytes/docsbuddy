@@ -1651,4 +1651,33 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get featureComingSoon => 'Coming soon';
+
+  @override
+  String get commonContinue => 'Continue';
+
+  @override
+  String get securityProofTitle => 'Confirm it’s you';
+
+  @override
+  String get securityProofBody => 'Enter your password to continue.';
+
+  @override
+  String get securityProofBodyWithCode =>
+      'Enter your password and a code from your authenticator (or a recovery code) to continue.';
+
+  @override
+  String get securityPasswordLabel => 'Password';
+
+  @override
+  String get securityRecoveryTitle => 'Save your recovery codes';
+
+  @override
+  String get securityRecoveryBody =>
+      'If you lose your authenticator, each of these works once in place of a code. They are shown only now.';
+
+  @override
+  String get securityCopyCodes => 'Copy codes';
+
+  @override
+  String get securityCodesCopied => 'Codes copied.';
 }

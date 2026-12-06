@@ -3,7 +3,7 @@ import 'dart:async';
 import '../../../core/error/app_failure.dart';
 import '../domain/auth_repository.dart';
 
-/// In-memory auth used when no Supabase credentials are configured (dev, tests, CI APK); simulates latency and
+/// In-memory auth used when no server address is configured (dev, tests, CI APK); simulates latency and
 /// validation so screens exercise their real loading and error paths.
 class FakeAuthRepository implements AuthRepository {
   final _controller = StreamController<bool>.broadcast();

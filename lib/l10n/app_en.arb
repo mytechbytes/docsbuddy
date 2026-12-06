@@ -812,5 +812,14 @@
   "lockUnavailableBody": "This device has no screen lock set up, so the app can't be locked.",
   "lockTurnOff": "Turn off app lock",
   "lockError": "Couldn't verify it's you. Please try again.",
-  "featureComingSoon": "Coming soon"
+  "featureComingSoon": "Coming soon",
+  "commonContinue": "Continue",
+  "securityProofTitle": "Confirm it’s you",
+  "securityProofBody": "Enter your password to continue.",
+  "securityProofBodyWithCode": "Enter your password and a code from your authenticator (or a recovery code) to continue.",
+  "securityPasswordLabel": "Password",
+  "securityRecoveryTitle": "Save your recovery codes",
+  "securityRecoveryBody": "If you lose your authenticator, each of these works once in place of a code. They are shown only now.",
+  "securityCopyCodes": "Copy codes",
+  "securityCodesCopied": "Codes copied."
 }

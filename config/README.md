@@ -5,21 +5,21 @@ Compile-time values for `flutter run` / `flutter build`, read by
 
 | File | Committed | Use |
 |---|---|---|
-| `dev.example.json` | yes | Template — copy to `dev.json` |
-| `dev.json` | **no** (gitignored) | Your Supabase project for local development |
-| `fake.json` | yes | Offline in-memory backend, no keys needed |
+| `dev.example.json` | yes | Template: copy to `dev.json` |
+| `dev.json` | **no** (gitignored) | The DocsBuddy server you develop against |
+| `fake.json` | yes | Offline in-memory backend, no server needed |
 
 ```bash
-cp config/dev.example.json config/dev.json   # then fill in the values
+cp config/dev.example.json config/dev.json   # then set API_BASE_URL
 flutter run --dart-define-from-file=config/dev.json
 flutter run --dart-define-from-file=config/fake.json
 ```
 
-Values come from Supabase → **Project Settings → API** (Project URL and the
-anon / publishable key). Only these public client values belong here — never
-put provider secrets (Google/Apple/Microsoft client secrets, the Apple `.p8`
-key) or the Supabase **service_role** key in the app or this folder; those live
-only in the Supabase dashboard and the team password manager.
+`API_BASE_URL` is where `docsbuddy-server` answers. Against the server started with `make up`, the iOS simulator
+reaches it at `http://localhost:8290`; an Android emulator reaches this machine at `http://10.0.2.2:8290`. Debug builds
+may use `http`; release builds need `https`.
 
-CI does not use these files: workflows pass `SUPABASE_URL` /
-`SUPABASE_ANON_KEY` from GitHub repository secrets.
+Nothing secret belongs here: the app holds no keys. Provider secrets (Google, Microsoft, Apple), the Firebase service
+account and the database passwords belong to the server (`docsbuddy-server/backend-java/.env`).
+
+CI does not use these files: workflows pass `API_BASE_URL` from the GitHub repository secret of that name.

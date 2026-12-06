@@ -3027,6 +3027,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Coming soon'**
   String get featureComingSoon;
+
+  /// No description provided for @commonContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get commonContinue;
+
+  /// No description provided for @securityProofTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm it’s you'**
+  String get securityProofTitle;
+
+  /// No description provided for @securityProofBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your password to continue.'**
+  String get securityProofBody;
+
+  /// No description provided for @securityProofBodyWithCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your password and a code from your authenticator (or a recovery code) to continue.'**
+  String get securityProofBodyWithCode;
+
+  /// No description provided for @securityPasswordLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Password'**
+  String get securityPasswordLabel;
+
+  /// No description provided for @securityRecoveryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Save your recovery codes'**
+  String get securityRecoveryTitle;
+
+  /// No description provided for @securityRecoveryBody.
+  ///
+  /// In en, this message translates to:
+  /// **'If you lose your authenticator, each of these works once in place of a code. They are shown only now.'**
+  String get securityRecoveryBody;
+
+  /// No description provided for @securityCopyCodes.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy codes'**
+  String get securityCopyCodes;
+
+  /// No description provided for @securityCodesCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Codes copied.'**
+  String get securityCodesCopied;
 }
 
 class _AppLocalizationsDelegate

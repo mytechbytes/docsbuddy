@@ -17,7 +17,7 @@ import '../features/settings/data/shared_prefs_appearance_store.dart';
 import '../features/security/data/device_security.dart';
 import 'backend_module.dart';
 import 'backends/fake_backend.dart';
-import 'backends/supabase_backend.dart';
+import 'backends/api_backend.dart';
 
 export 'backend_module.dart' show BackendModule, backendOverrides;
 
@@ -27,7 +27,7 @@ export 'backend_module.dart' show BackendModule, backendOverrides;
 /// Builds the backend selected by `--dart-define=BACKEND=...` (see [Env]).
 /// Adding a backend = one enum value + one case here + its module.
 Future<BackendModule> createBackend(BackendKind kind, {required AppLogger logger}) async => switch (kind) {
-      BackendKind.supabase => await SupabaseBackend.initialize(logger: logger),
+      BackendKind.api => await ApiBackend.initialize(logger: logger),
       BackendKind.fake => FakeBackend(),
     };
 

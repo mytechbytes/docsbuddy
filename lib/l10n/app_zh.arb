@@ -486,5 +486,14 @@
   "lockUnavailableBody": "此设备未设置屏幕锁定，因此无法锁定应用。",
   "lockTurnOff": "关闭应用锁",
   "lockError": "无法验证你的身份，请重试。",
-  "featureComingSoon": "即将推出"
+  "featureComingSoon": "即将推出",
+  "commonContinue": "继续",
+  "securityProofTitle": "确认是您本人",
+  "securityProofBody": "请输入密码以继续。",
+  "securityProofBodyWithCode": "请输入密码和验证器中的验证码（或恢复码）以继续。",
+  "securityPasswordLabel": "密码",
+  "securityRecoveryTitle": "保存您的恢复码",
+  "securityRecoveryBody": "如果您丢失了验证器，下面每个恢复码可代替验证码使用一次。它们只在此时显示。",
+  "securityCopyCodes": "复制恢复码",
+  "securityCodesCopied": "已复制恢复码。"
 }

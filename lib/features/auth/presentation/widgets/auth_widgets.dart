@@ -164,7 +164,7 @@ class OrDivider extends StatelessWidget {
 
 /// Social sign-in providers on the auth screens. [enabled] follows the central
 /// [AppFeature] switch: Apple and Microsoft stay off until their console and
-/// Supabase setup is done (docs/social-sign-in.md, Parts 4 and 5).
+/// the provider is set up on the server (docs/social-sign-in.md).
 enum SocialProvider {
   google(null),
   apple(AppFeature.appleSignIn),

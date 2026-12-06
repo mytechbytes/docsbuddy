@@ -1604,4 +1604,31 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get featureComingSoon => '即将推出';
+
+  @override
+  String get commonContinue => '继续';
+
+  @override
+  String get securityProofTitle => '确认是您本人';
+
+  @override
+  String get securityProofBody => '请输入密码以继续。';
+
+  @override
+  String get securityProofBodyWithCode => '请输入密码和验证器中的验证码（或恢复码）以继续。';
+
+  @override
+  String get securityPasswordLabel => '密码';
+
+  @override
+  String get securityRecoveryTitle => '保存您的恢复码';
+
+  @override
+  String get securityRecoveryBody => '如果您丢失了验证器，下面每个恢复码可代替验证码使用一次。它们只在此时显示。';
+
+  @override
+  String get securityCopyCodes => '复制恢复码';
+
+  @override
+  String get securityCodesCopied => '已复制恢复码。';
 }

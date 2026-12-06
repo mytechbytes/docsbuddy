@@ -3,7 +3,7 @@
 <plist version="1.0">
 <dict>
 	<!--
-	  iOS Universal Links for Supabase auth redirects.
+	  iOS Universal Links.
 	  NOT yet wired into the Xcode project on purpose: enable it via Xcode
 	  (Runner target → Signing & Capabilities → + Associated Domains) once iOS
 	  signing + an App ID with the Associated Domains capability exist, otherwise

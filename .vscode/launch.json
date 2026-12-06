@@ -2,7 +2,7 @@
   "version": "0.2.0",
   "configurations": [
     {
-      "name": "DocsBuddy (Supabase dev)",
+      "name": "DocsBuddy (DocsBuddy server, dev)",
       "request": "launch",
       "type": "dart",
       "program": "lib/main.dart",

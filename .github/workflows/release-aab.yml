@@ -8,7 +8,7 @@ name: Release AAB + Play deploy (manual)
 #   ANDROID_KEYSTORE_PASSWORD store password
 #   ANDROID_KEY_ALIAS         key alias (e.g. upload)
 #   ANDROID_KEY_PASSWORD      key password
-#   SUPABASE_URL / SUPABASE_ANON_KEY  (optional) bake the backend into the build
+#   API_BASE_URL              (optional) the DocsBuddy server, baked into the build
 #
 # Extra secret to enable direct Play upload (otherwise the AAB is just an artifact):
 #   PLAY_SERVICE_ACCOUNT_JSON  full JSON of a Google Cloud service account that
@@ -76,8 +76,7 @@ jobs:
 
       - name: Build signed AAB
         env:
-          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
-          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+          API_BASE_URL: ${{ secrets.API_BASE_URL }}
           # Off unless the repository variable is "true" (docs/feature-flags.md).
           FEATURE_PUSH_REMINDERS: ${{ vars.FEATURE_PUSH_REMINDERS }}
           FEATURE_EMAIL_REMINDERS: ${{ vars.FEATURE_EMAIL_REMINDERS }}
@@ -86,8 +85,7 @@ jobs:
           FEATURE_MICROSOFT_SIGN_IN: ${{ vars.FEATURE_MICROSOFT_SIGN_IN }}
         run: |
           flutter build appbundle --release \
-            --dart-define=SUPABASE_URL="$SUPABASE_URL" \
-            --dart-define=SUPABASE_ANON_KEY="$SUPABASE_ANON_KEY" \
+            --dart-define=API_BASE_URL="$API_BASE_URL" \
             --dart-define=FEATURE_PUSH_REMINDERS="$FEATURE_PUSH_REMINDERS" \
             --dart-define=FEATURE_EMAIL_REMINDERS="$FEATURE_EMAIL_REMINDERS" \
             --dart-define=FEATURE_WHATSAPP_REMINDERS="$FEATURE_WHATSAPP_REMINDERS" \

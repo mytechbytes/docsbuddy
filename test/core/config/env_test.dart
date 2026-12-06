@@ -5,13 +5,15 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   tearDown(() => debugDefaultTargetPlatformOverride = null);
 
-  test('iOS redirects through the custom scheme until universal links are set up', () {
-    debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
-    expect(Env.authRedirectUrl, Env.authRedirectScheme);
+  test('a sign-in in the browser returns through the custom scheme on every platform', () {
+    for (final platform in [TargetPlatform.iOS, TargetPlatform.android]) {
+      debugDefaultTargetPlatformOverride = platform;
+      expect(Env.authRedirectUrl, Env.authRedirectScheme);
+    }
   });
 
-  test('Android uses the verified App Link', () {
-    debugDefaultTargetPlatformOverride = TargetPlatform.android;
-    expect(Env.authRedirectUrl, Env.authRedirectAppLink);
+  test('without an address for the server the in-memory backend is used', () {
+    expect(Env.hasApi, isFalse);
+    expect(Env.backend, BackendKind.fake);
   });
 }

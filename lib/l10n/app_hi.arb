@@ -486,5 +486,14 @@
   "lockUnavailableBody": "इस डिवाइस पर स्क्रीन लॉक सेट नहीं है, इसलिए ऐप को लॉक नहीं किया जा सकता।",
   "lockTurnOff": "ऐप लॉक बंद करें",
   "lockError": "आपकी पहचान सत्यापित नहीं हो सकी। कृपया फिर से कोशिश करें।",
-  "featureComingSoon": "जल्द आ रहा है"
+  "featureComingSoon": "जल्द आ रहा है",
+  "commonContinue": "जारी रखें",
+  "securityProofTitle": "पुष्टि करें कि यह आप हैं",
+  "securityProofBody": "जारी रखने के लिए अपना पासवर्ड लिखें।",
+  "securityProofBodyWithCode": "जारी रखने के लिए अपना पासवर्ड और ऑथेंटिकेटर का कोड (या रिकवरी कोड) लिखें।",
+  "securityPasswordLabel": "पासवर्ड",
+  "securityRecoveryTitle": "अपने रिकवरी कोड सहेजें",
+  "securityRecoveryBody": "अगर आपका ऑथेंटिकेटर खो जाए, तो इनमें से हर कोड कोड की जगह एक बार काम करता है। ये केवल अभी दिखते हैं।",
+  "securityCopyCodes": "कोड कॉपी करें",
+  "securityCodesCopied": "कोड कॉपी किए गए।"
 }

@@ -28,8 +28,8 @@ class RoadmapPage extends StatelessWidget {
       (false, 'iOS: enable Associated Domains (universal links) in Xcode'),
     ]),
     ('Pending — next features', [
-      (false, 'Apple sign-in (button disabled until Services ID + Supabase setup)'),
-      (false, 'Microsoft sign-in (built; button disabled until Entra app + Supabase setup)'),
+      (false, 'Apple sign-in (button disabled until Services ID + server setup)'),
+      (false, 'Microsoft sign-in (built; button disabled until Entra app + server setup)'),
       (false, 'Bump KGP-legacy plugins (Built-in Kotlin)'),
       (false, 'iOS: push (APNs), signing & provisioning'),
     ]),
@@ -54,7 +54,7 @@ class RoadmapPage extends StatelessWidget {
       (true, 'Search, notification inbox, stat links, filter, avatar'),
     ]),
     ('Shipped — documents', [
-      (true, 'Documents — attach / upload / view (Supabase Storage)'),
+      (true, 'Documents — attach / upload / view (server storage)'),
       (true, 'Documents can attach to a specific service'),
       (true, 'Documents: thumbnail grid, in-app image viewer, share'),
       (true, 'Camera capture and multi-select for invoices & photos'),
@@ -97,8 +97,8 @@ class RoadmapPage extends StatelessWidget {
       (true, 'Startup screen: stacked logo, spinner, step-by-step progress and a retry if it fails'),
     ]),
     ('Shipped — release & engineering', [
-      (true, 'Supabase backend live (project, migrations, auth redirects)'),
-      (true, 'Supabase-backed catalog (persists when configured)'),
+      (true, 'DocsBuddy server (accounts, families, things, dates, papers)'),
+      (true, 'Server-backed catalog (persists when configured)'),
       (true, 'Release build green on CI — signed AAB'),
       (true, 'Release signing: upload key and CI secrets in place'),
       (true, 'Live on Google Play internal testing'),

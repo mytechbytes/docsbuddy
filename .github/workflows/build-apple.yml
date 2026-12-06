@@ -39,11 +39,9 @@ jobs:
       - name: Build release macOS app
         run: |
           flutter build macos --release \
-            --dart-define=SUPABASE_URL="$SUPABASE_URL" \
-            --dart-define=SUPABASE_ANON_KEY="$SUPABASE_ANON_KEY"
+            --dart-define=API_BASE_URL="$API_BASE_URL" \
         env:
-          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
-          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+          API_BASE_URL: ${{ secrets.API_BASE_URL }}
 
       - name: Zip .app bundle
         run: |
@@ -82,11 +80,9 @@ jobs:
       - name: Build iOS app (unsigned)
         run: |
           flutter build ios --release --no-codesign \
-            --dart-define=SUPABASE_URL="$SUPABASE_URL" \
-            --dart-define=SUPABASE_ANON_KEY="$SUPABASE_ANON_KEY"
+            --dart-define=API_BASE_URL="$API_BASE_URL" \
         env:
-          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
-          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+          API_BASE_URL: ${{ secrets.API_BASE_URL }}
 
       - name: Zip Runner.app
         run: |

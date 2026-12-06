@@ -6,6 +6,7 @@ import '../../../core/widgets/buttons.dart';
 import '../../../core/widgets/feedback.dart';
 import '../application/security_providers.dart';
 import '../domain/security_models.dart';
+import 'widgets/proof_dialog.dart';
 import 'widgets/security_widgets.dart';
 import '../../../core/widgets/settings_list.dart';
 import '../../../core/l10n/l10n.dart';
@@ -89,10 +90,12 @@ class SecurityPage extends ConsumerWidget {
 
   Future<void> _enroll(BuildContext context, WidgetRef ref) async {
     final actions = ref.read(securityActionsProvider);
+    final proof = await askForProof(context);
+    if (proof == null || !context.mounted) return;
     TotpEnrollment? enrollment;
     await runAction(
       context,
-      () async => enrollment = await actions.startTotpEnrollment(),
+      () async => enrollment = await actions.startTotpEnrollment(password: proof.password),
       loading: context.l10n.loadingPreparingAuthenticator,
     );
     if (enrollment == null || !context.mounted) return;
@@ -122,9 +125,11 @@ class SecurityPage extends ConsumerWidget {
       ),
     );
     if (confirmed != true || !context.mounted) return;
+    final proof = await askForProof(context, withCode: true);
+    if (proof == null || !context.mounted) return;
     await runAction(
       context,
-      () => ref.read(securityActionsProvider).disableTotp(),
+      () => ref.read(securityActionsProvider).disableTotp(password: proof.password, code: proof.code),
       loading: context.l10n.loadingTurningOffTwoStep,
     );
   }

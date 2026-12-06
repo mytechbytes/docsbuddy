@@ -486,5 +486,14 @@
   "lockUnavailableBody": "Cet appareil n'a pas de verrouillage d'écran configuré : l'application ne peut pas être verrouillée.",
   "lockTurnOff": "Désactiver le verrouillage de l'application",
   "lockError": "Impossible de vérifier votre identité. Veuillez réessayer.",
-  "featureComingSoon": "Bientôt disponible"
+  "featureComingSoon": "Bientôt disponible",
+  "commonContinue": "Continuer",
+  "securityProofTitle": "Confirmez que c’est vous",
+  "securityProofBody": "Saisissez votre mot de passe pour continuer.",
+  "securityProofBodyWithCode": "Saisissez votre mot de passe et un code de votre application d’authentification (ou un code de récupération) pour continuer.",
+  "securityPasswordLabel": "Mot de passe",
+  "securityRecoveryTitle": "Conservez vos codes de récupération",
+  "securityRecoveryBody": "Si vous perdez votre application d’authentification, chacun de ces codes sert une fois à la place d’un code. Ils ne sont affichés que maintenant.",
+  "securityCopyCodes": "Copier les codes",
+  "securityCodesCopied": "Codes copiés."
 }

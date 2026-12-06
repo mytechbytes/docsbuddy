@@ -49,16 +49,14 @@ jobs:
         # to the local fake auth (Env.hasSupabase == false).
         run: |
           flutter build apk --release \
-            --dart-define=SUPABASE_URL="$SUPABASE_URL" \
-            --dart-define=SUPABASE_ANON_KEY="$SUPABASE_ANON_KEY" \
+            --dart-define=API_BASE_URL="$API_BASE_URL" \
             --dart-define=FEATURE_PUSH_REMINDERS="$FEATURE_PUSH_REMINDERS" \
             --dart-define=FEATURE_EMAIL_REMINDERS="$FEATURE_EMAIL_REMINDERS" \
             --dart-define=FEATURE_WHATSAPP_REMINDERS="$FEATURE_WHATSAPP_REMINDERS" \
             --dart-define=FEATURE_APPLE_SIGN_IN="$FEATURE_APPLE_SIGN_IN" \
             --dart-define=FEATURE_MICROSOFT_SIGN_IN="$FEATURE_MICROSOFT_SIGN_IN"
         env:
-          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
-          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+          API_BASE_URL: ${{ secrets.API_BASE_URL }}
           # Off unless the repository variable is "true" (docs/feature-flags.md).
           FEATURE_PUSH_REMINDERS: ${{ vars.FEATURE_PUSH_REMINDERS }}
           FEATURE_EMAIL_REMINDERS: ${{ vars.FEATURE_EMAIL_REMINDERS }}

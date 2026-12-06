@@ -486,5 +486,14 @@
   "lockUnavailableBody": "Este dispositivo no tiene un bloqueo de pantalla configurado, por lo que no se puede bloquear la app.",
   "lockTurnOff": "Desactivar el bloqueo de la app",
   "lockError": "No se pudo verificar tu identidad. Inténtalo de nuevo.",
-  "featureComingSoon": "Próximamente"
+  "featureComingSoon": "Próximamente",
+  "commonContinue": "Continuar",
+  "securityProofTitle": "Confirma que eres tú",
+  "securityProofBody": "Escribe tu contraseña para continuar.",
+  "securityProofBodyWithCode": "Escribe tu contraseña y un código de tu autenticador (o un código de recuperación) para continuar.",
+  "securityPasswordLabel": "Contraseña",
+  "securityRecoveryTitle": "Guarda tus códigos de recuperación",
+  "securityRecoveryBody": "Si pierdes tu autenticador, cada uno de estos sirve una vez en lugar de un código. Solo se muestran ahora.",
+  "securityCopyCodes": "Copiar códigos",
+  "securityCodesCopied": "Códigos copiados."
 }

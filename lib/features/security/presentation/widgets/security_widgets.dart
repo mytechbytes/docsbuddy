@@ -13,6 +13,7 @@ import '../../application/security_providers.dart';
 import '../../domain/security_models.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../security_names.dart';
+import 'proof_dialog.dart';
 import '../../../../core/theme/app_theme.dart';
 
 /// QR + secret + code verification for a pending TOTP enrollment.
@@ -37,11 +38,14 @@ class _TotpEnrollSheetState extends ConsumerState<TotpEnrollSheet> {
   Future<void> _verify() async {
     setState(() => _error = null);
     try {
-      await withLoader(
+      final codes = await withLoader(
         context,
         context.l10n.loadingVerifyingCode,
         () => ref.read(securityActionsProvider).confirmTotp(widget.enrollment, _code.text),
       );
+      if (!mounted) return;
+      // The recovery codes are shown once, before the sheet goes.
+      if (codes.isNotEmpty) await showRecoveryCodes(context, codes);
       if (mounted) Navigator.of(context).pop();
     } catch (e, stack) {
       if (mounted) setState(() => _error = context.failureMessage(e, stack));

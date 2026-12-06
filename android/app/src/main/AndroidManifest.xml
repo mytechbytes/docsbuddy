@@ -1,5 +1,5 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-    <!-- Required for Supabase / any network access in release & profile builds.
+    <!-- Required for any network access in release & profile builds.
          Flutter only injects this into the debug manifest automatically. -->
     <uses-permission android:name="android.permission.INTERNET"/>
     <!-- Local reminder notifications. -->
@@ -34,13 +34,13 @@
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
-            <!-- Auth callbacks are consumed by supabase_flutter (app_links). Without
+            <!-- Auth callbacks are consumed by app_links. Without
                  this, Flutter also pushes the callback URL into go_router, which has
                  no such route and shows "Page Not Found" after sign-in. -->
             <meta-data
               android:name="flutter_deeplinking_enabled"
               android:value="false" />
-            <!-- Supabase auth — App Link (verified): opens the app directly for
+            <!-- App Link (verified): opens the app directly for
                  https://docsbuddy.mytechbytes.in/login-callback. Requires
                  /.well-known/assetlinks.json on the domain (Play App Signing SHA-256). -->
             <intent-filter android:autoVerify="true">

@@ -20,7 +20,7 @@ abstract interface class AuthRepository {
 
   Future<void> signInWithApple();
 
-  /// Microsoft work, school or personal account (Supabase "Azure").
+  /// Microsoft work, school or personal account.
   Future<void> signInWithMicrosoft();
 
   /// Sends a 6-digit recovery code to [email].

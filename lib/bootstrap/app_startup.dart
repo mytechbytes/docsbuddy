@@ -60,7 +60,7 @@ final class StartupReady extends StartupState {
 }
 
 /// Runs the one-off work that must finish before the app can start, reporting each step so the UI shows progress.
-/// Completed steps are remembered, so a retry resumes at the failed step instead of re-initialising Firebase or Supabase.
+/// Completed steps are remembered, so a retry resumes at the failed step instead of re-initialising Firebase or the backend.
 class AppStartup {
   AppStartup({
     Future<bool> Function()? initFirebase,

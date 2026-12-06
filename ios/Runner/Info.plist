@@ -75,7 +75,7 @@
 	</array>
 	<key>LSApplicationCategoryType</key>
 	<string>public.app-category.utilities</string>
-	<!-- Supabase auth deep link fallback (Env.authRedirectUrl). -->
+	<!-- Where a sign-in in the browser returns to (Env.authRedirectUrl). -->
 	<key>CFBundleURLTypes</key>
 	<array>
 		<dict>
@@ -89,7 +89,7 @@
 			</array>
 		</dict>
 	</array>
-	<!-- Auth callbacks are consumed by supabase_flutter (app_links). Without this,
+	<!-- Auth callbacks are consumed by app_links. Without this,
 	     Flutter also pushes the callback URL into go_router, which has no such
 	     route and shows "Page Not Found" after sign-in. -->
 	<key>FlutterDeepLinkingEnabled</key>

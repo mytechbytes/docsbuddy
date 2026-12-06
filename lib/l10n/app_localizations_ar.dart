@@ -1672,4 +1672,33 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get featureComingSoon => 'قريبًا';
+
+  @override
+  String get commonContinue => 'متابعة';
+
+  @override
+  String get securityProofTitle => 'أكّد أنك أنت';
+
+  @override
+  String get securityProofBody => 'أدخل كلمة المرور للمتابعة.';
+
+  @override
+  String get securityProofBodyWithCode =>
+      'أدخل كلمة المرور ورمزًا من تطبيق المصادقة (أو رمز استرداد) للمتابعة.';
+
+  @override
+  String get securityPasswordLabel => 'كلمة المرور';
+
+  @override
+  String get securityRecoveryTitle => 'احفظ رموز الاسترداد';
+
+  @override
+  String get securityRecoveryBody =>
+      'إذا فقدت تطبيق المصادقة، يعمل كل رمز من هذه مرة واحدة بدل الرمز. تظهر الآن فقط.';
+
+  @override
+  String get securityCopyCodes => 'نسخ الرموز';
+
+  @override
+  String get securityCodesCopied => 'تم نسخ الرموز.';
 }

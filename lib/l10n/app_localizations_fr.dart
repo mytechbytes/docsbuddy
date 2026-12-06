@@ -1681,4 +1681,34 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get featureComingSoon => 'Bientôt disponible';
+
+  @override
+  String get commonContinue => 'Continuer';
+
+  @override
+  String get securityProofTitle => 'Confirmez que c’est vous';
+
+  @override
+  String get securityProofBody =>
+      'Saisissez votre mot de passe pour continuer.';
+
+  @override
+  String get securityProofBodyWithCode =>
+      'Saisissez votre mot de passe et un code de votre application d’authentification (ou un code de récupération) pour continuer.';
+
+  @override
+  String get securityPasswordLabel => 'Mot de passe';
+
+  @override
+  String get securityRecoveryTitle => 'Conservez vos codes de récupération';
+
+  @override
+  String get securityRecoveryBody =>
+      'Si vous perdez votre application d’authentification, chacun de ces codes sert une fois à la place d’un code. Ils ne sont affichés que maintenant.';
+
+  @override
+  String get securityCopyCodes => 'Copier les codes';
+
+  @override
+  String get securityCodesCopied => 'Codes copiés.';
 }

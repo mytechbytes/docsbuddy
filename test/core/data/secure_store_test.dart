@@ -46,11 +46,11 @@ void main() {
 
   group('an entry the keystore cannot decrypt', () {
     test('reads as absent instead of throwing, and is dropped so it is not tripped over again', () async {
-      when(() => storage.read(key: 'supabase_session')).thenThrow(_keystoreFailure());
+      when(() => storage.read(key: 'api_session')).thenThrow(_keystoreFailure());
 
-      expect(await store.read('supabase_session'), isNull);
+      expect(await store.read('api_session'), isNull);
 
-      verify(() => storage.delete(key: 'supabase_session')).called(1);
+      verify(() => storage.delete(key: 'api_session')).called(1);
       expect(logger.warnings, hasLength(1), reason: 'reported, so a field problem is visible in Crashlytics');
     });
 

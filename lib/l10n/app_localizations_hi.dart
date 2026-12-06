@@ -1661,4 +1661,33 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get featureComingSoon => 'जल्द आ रहा है';
+
+  @override
+  String get commonContinue => 'जारी रखें';
+
+  @override
+  String get securityProofTitle => 'पुष्टि करें कि यह आप हैं';
+
+  @override
+  String get securityProofBody => 'जारी रखने के लिए अपना पासवर्ड लिखें।';
+
+  @override
+  String get securityProofBodyWithCode =>
+      'जारी रखने के लिए अपना पासवर्ड और ऑथेंटिकेटर का कोड (या रिकवरी कोड) लिखें।';
+
+  @override
+  String get securityPasswordLabel => 'पासवर्ड';
+
+  @override
+  String get securityRecoveryTitle => 'अपने रिकवरी कोड सहेजें';
+
+  @override
+  String get securityRecoveryBody =>
+      'अगर आपका ऑथेंटिकेटर खो जाए, तो इनमें से हर कोड कोड की जगह एक बार काम करता है। ये केवल अभी दिखते हैं।';
+
+  @override
+  String get securityCopyCodes => 'कोड कॉपी करें';
+
+  @override
+  String get securityCodesCopied => 'कोड कॉपी किए गए।';
 }

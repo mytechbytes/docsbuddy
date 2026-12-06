@@ -224,17 +224,28 @@ void accountFlows() {
       await ui.tab(AppTab.settings);
       await ui.tapText(l.settingsSecurity);
 
+      // Turning it on asks for the password first, then the first code, and shows the recovery codes once.
       await ui.tap(find.byType(Switch).last);
+      expect(find.text(l.securityProofTitle), findsOneWidget);
+      await ui.enter(ui.field(l.securityPasswordLabel), testPassword);
+      await ui.tapText(l.commonContinue);
       expect(find.text(l.securitySetupTitle), findsOneWidget);
       await ui.enter(ui.field(l.mfaCodeLabel), '12');
       await ui.press(l.securityVerifyEnable);
       expect(find.text(l.errorCodeLength), findsOneWidget);
       await ui.enter(ui.field(l.mfaCodeLabel), '123456');
       await ui.press(l.securityVerifyEnable);
+      expect(find.text(l.securityRecoveryTitle), findsOneWidget);
+      await ui.tapText(l.commonDone);
       expect(find.text(l.security2faEnabled), findsOneWidget);
 
+      // Turning it off asks again, with a code.
       await ui.tap(find.byType(Switch).last);
       await ui.tapText(l.securityDisable);
+      expect(find.text(l.securityProofTitle), findsOneWidget);
+      await ui.enter(ui.field(l.securityPasswordLabel), testPassword);
+      await ui.enter(ui.field(l.mfaCodeLabel), '123456');
+      await ui.tapText(l.commonContinue);
       expect(find.text(l.securityEnable2fa), findsOneWidget);
 
       await ui.tapText(l.securityActiveSessions);

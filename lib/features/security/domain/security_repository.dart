@@ -4,9 +4,14 @@ import 'security_models.dart';
 /// throws an `AppFailure` on error.
 abstract interface class SecurityRepository {
   Future<SecurityStatus> status();
-  Future<TotpEnrollment> enrollTotp();
-  Future<void> verifyTotp({required String factorId, required String code});
-  Future<void> disableTotp(String factorId);
+  /// Starts setting up an authenticator. The account's password proves that it is its owner at the keyboard.
+  Future<TotpEnrollment> enrollTotp({String? currentPassword});
+
+  /// Turns it on with the first code, and answers the recovery codes, which are shown once.
+  Future<List<String>> verifyTotp({required String factorId, required String code});
+
+  /// Turns it off: proof is the password and a code from the authenticator (or a recovery code).
+  Future<void> disableTotp(String factorId, {String? currentPassword, String? code});
 
   /// True when a verified TOTP factor exists but the current session is
   /// still AAL1 — the sign-in must step up before using the app.

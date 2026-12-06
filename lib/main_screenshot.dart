@@ -1,4 +1,4 @@
-// Screenshot harness — runs the real app (fakes, no Supabase) but pre-seeds
+// Screenshot harness — runs the real app (fakes, no server) but pre-seeds
 // onboarding-complete + a signed-in fake auth so the signed-in screens
 // (/dashboard, /asset/:id) can be deep-linked for visual comparison.
 // NOT shipped — used only to render screens for screenshots.

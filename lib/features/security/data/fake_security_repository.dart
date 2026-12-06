@@ -17,7 +17,7 @@ class FakeSecurityRepository implements SecurityRepository {
       _verified ? SecurityStatus(totpFactorId: _factorId, enrolledAt: _enrolledAt) : const SecurityStatus();
 
   @override
-  Future<TotpEnrollment> enrollTotp() async {
+  Future<TotpEnrollment> enrollTotp({String? currentPassword}) async {
     _factorId = 'factor_${DateTime.now().millisecondsSinceEpoch}';
     _verified = false;
     const secret = 'JBSWY3DPEHPK3PXP';
@@ -29,14 +29,15 @@ class FakeSecurityRepository implements SecurityRepository {
   }
 
   @override
-  Future<void> verifyTotp({required String factorId, required String code}) async {
+  Future<List<String>> verifyTotp({required String factorId, required String code}) async {
     _requireCode(code);
     _verified = true;
     _enrolledAt = DateTime.now();
+    return const ['ABCD-EFGH-1234', 'JKLM-NPQR-5678'];
   }
 
   @override
-  Future<void> disableTotp(String factorId) async {
+  Future<void> disableTotp(String factorId, {String? currentPassword, String? code}) async {
     _factorId = null;
     _verified = false;
     _enrolledAt = null;

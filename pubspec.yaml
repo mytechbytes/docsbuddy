@@ -43,10 +43,14 @@ dependencies:
   go_router: ^14.6.2
   # First-launch flag persistence (device-local, not synced)
   shared_preferences: ^2.3.3
-  # Backend auth/db/storage (per ADR-0001). Active only when SUPABASE_URL +
-  # SUPABASE_ANON_KEY are provided via --dart-define; otherwise a local fake
-  # auth repository is used so the app runs without credentials.
-  supabase_flutter: ^2.8.0
+  # The DocsBuddy server (docsbuddy-server). Active only when API_BASE_URL is
+  # provided via --dart-define; otherwise an in-memory fake backend is used so
+  # the app runs without a server.
+  http: ^1.2.2
+  http_parser: ^4.1.2
+  crypto: ^3.0.6
+  # Where a sign-in made in the system browser returns to the app.
+  app_links: ^7.0.0
   # Date formatting
   intl: ^0.20.2
   # Document pick + open

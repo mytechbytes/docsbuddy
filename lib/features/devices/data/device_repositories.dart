@@ -1,23 +1,35 @@
-import 'package:supabase_flutter/supabase_flutter.dart';
-
-import '../../../core/data/supabase/supabase_guard.dart';
+import '../../../core/data/api/api_client.dart';
+import '../../../core/data/api/api_exception.dart';
 import '../domain/device_repository.dart';
 
-/// Upserts into `user_devices` (no-op when signed out).
-class SupabaseDeviceRepository implements DeviceRepository {
-  SupabaseDeviceRepository(this._client);
+/// Tells the server where this phone can be reached, so that it can be sent a reminder or told of a change. The server
+/// gives a phone to whoever registered it last, and the app forgets it when its person signs out.
+class ApiDeviceRepository implements DeviceRepository {
+  ApiDeviceRepository(this._client, {this.appVersion});
 
-  final SupabaseClient _client;
+  final ApiClient _client;
+  final String? appVersion;
+  String? _token;
 
   @override
-  Future<void> registerPushToken(String token, DevicePlatform platform) => guardBackend(() async {
-        final userId = _client.auth.currentUser?.id;
-        if (userId == null) return;
-        await _client.from('user_devices').upsert(
-          {'user_id': userId, 'fcm_token': token, 'platform': platform.name},
-          onConflict: 'user_id,fcm_token',
-        );
+  Future<void> registerPushToken(String token, DevicePlatform platform) => guardApi(() async {
+        if (_client.session.tokens == null) return;
+        _token = token;
+        await _client.post('/api/v1/docsbuddy/devices',
+            body: {'token': token, 'platform': platform.name, 'appVersion': appVersion});
       });
+
+  /// Stops pushes to this phone for the person signed in, while they still are.
+  Future<void> forget() async {
+    final token = _token;
+    if (token == null || _client.session.tokens == null) return;
+    try {
+      await _client.delete('/api/v1/docsbuddy/devices', query: {'token': token});
+    } catch (_) {
+      // Pushes to a phone that is signed out are dropped by the server when it next answers them.
+    }
+    _token = null;
+  }
 }
 
 /// Offline build: nothing to register with.
