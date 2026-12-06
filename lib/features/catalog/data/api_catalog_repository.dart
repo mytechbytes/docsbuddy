@@ -234,6 +234,10 @@ class ApiCatalogRepository implements CatalogRepository {
       });
 
   @override
+  Future<void> deleteLocation(String id) =>
+      guardApi(() async => _client.delete(await _family.path('/rooms/$id')));
+
+  @override
   Future<void> reorderLocations(List<String> orderedIds) =>
       guardApi(() async => _client.put(await _family.path('/rooms/order'), body: {'roomIds': orderedIds}));
 

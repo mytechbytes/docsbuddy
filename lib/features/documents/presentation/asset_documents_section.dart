@@ -1,3 +1,4 @@
+import '../../../core/widgets/text_link_button.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -46,10 +47,11 @@ class _AssetDocumentsSectionState extends ConsumerState<AssetDocumentsSection> {
             ),
             const SizedBox(width: 8),
             if (widget.canEdit)
-              GestureDetector(
-              onTap: _add,
-              child: Text(context.l10n.docsAdd, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: context.palette.accent)),
-            ),
+              TextLinkButton(
+                label: context.l10n.docsAdd,
+                onTap: _add,
+                style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: context.palette.accent),
+              ),
           ],
         ),
         const SizedBox(height: 10),

@@ -42,6 +42,9 @@ abstract interface class CatalogRepository {
   Future<Location> createLocation(String name);
   Future<void> updateLocation(String id, {String? name});
 
+  /// Deletes the room; the things in it stay, with no room.
+  Future<void> deleteLocation(String id);
+
   /// Persists a new room ordering (`locations.sort_order` by list index).
   Future<void> reorderLocations(List<String> orderedIds);
 

@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:intl/intl.dart';
 
 import '../../l10n/app_localizations.dart';
+import 'currency_scope.dart';
 
 export '../../l10n/app_localizations.dart';
 
@@ -35,8 +36,9 @@ extension L10nContext on BuildContext {
   double tracking(double spacing) =>
       const {'ar', 'hi', 'zh'}.contains(Localizations.localeOf(this).languageCode) ? 0 : spacing;
 
-  /// Amount in rupees, e.g. "₹ 42,000".
-  String formatMoney(num amount) => '₹ ${NumberFormat('#,##0.##', _locale).format(amount)}';
+  /// Amount in the chosen currency (rupees until one is chosen), e.g. "₹ 42,000".
+  String formatMoney(num amount) =>
+      '${CurrencyScope.of(this).symbol} ${NumberFormat('#,##0.##', _locale).format(amount)}';
 
   /// Days-before offsets, e.g. "30 · 7 · 1d".
   String formatOffsets(List<int> offsets) => offsets.map(l10n.durationDaysShort).join(' · ');

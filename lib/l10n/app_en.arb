@@ -107,6 +107,17 @@
   "errorNameRequired": "Please enter a name.",
   "errorAmountInvalid": "Enter the amount as a number, such as 4200.50.",
   "errorMediaAccessDenied": "DocsBuddy can’t use the camera or photos. Allow access in your phone’s Settings, then try again.",
+  "errorFileTooLarge": "“{name}” is larger than {limit} MB, which is the most DocsBuddy keeps. Choose a smaller file.",
+  "@errorFileTooLarge": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "limit": {
+        "type": "int"
+      }
+    }
+  },
   "errorRoomNameRequired": "Please name the room.",
   "errorFamilyNameRequired": "Please enter a family name.",
   "errorInviteCodeInvalid": "Enter a valid invite code.",
@@ -117,7 +128,7 @@
   "errorJoinedFamilyUnavailable": "Could not load the joined family.",
   "errorPhoneFormat": "Use the international format, e.g. +91 9812345678.",
   "errorTermsRequired": "Please accept the Terms to continue.",
-  "errorPasswordRequirements": "Please meet the password requirements.",
+  "errorPasswordRequirements": "Use 8 to 128 characters, with an uppercase letter and a number.",
   "errorPasswordMismatch": "Passwords do not match.",
   "errorNewPasswordTooShort": "New password must be at least 8 characters.",
   "errorCurrentPasswordIncorrect": "Current password is incorrect.",
@@ -383,6 +394,16 @@
   "catalogNothingRegistered": "Nothing registered here yet.",
   "catalogAddHere": "Add here",
   "catalogRenameRoom": "Rename room",
+  "catalogDeleteRoomTitle": "Delete this room?",
+  "catalogDeleteRoomMessage": "“{name}” will be removed. Its things stay, with no room. This can’t be undone.",
+  "@catalogDeleteRoomMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "loadingDeletingRoom": "Deleting room…",
   "catalogSince": "since {date}",
   "@catalogSince": {
     "placeholders": {
@@ -524,6 +545,7 @@
   "loadingSwitchingFamily": "Switching family…",
   "familyRemoveFromFamily": "Remove from family",
   "familyInviteTitle": "Invite a member",
+  "familyInviteAsTitle": "Invite as",
   "familyInviteBody": "Share this code. They can join as {role}. Expires in 7 days.",
   "@familyInviteBody": {
     "placeholders": {
@@ -557,6 +579,19 @@
   "profileManagedInSettings": "Managed in Settings",
   "profileDisplayName": "Display name",
   "profilePhone": "Phone number",
+  "profilePhoneCodeTitle": "Confirm your number",
+  "profilePhoneCodeBody": "We sent a 6-digit code by text message to {phone}.",
+  "@profilePhoneCodeBody": {
+    "placeholders": {
+      "phone": {
+        "type": "String"
+      }
+    }
+  },
+  "profilePhoneSaved": "Mobile number saved",
+  "profilePhoneRemoved": "Mobile number removed",
+  "loadingCheckingCode": "Checking the code…",
+  "loadingRemovingPhone": "Removing the number…",
   "profileDocuments": "Documents",
   "profileInvite": "Invite",
   "reminderAddTitle": "Add Reminder",
@@ -698,6 +733,9 @@
   "onboardingHaveAccount": "I already have an account",
   "onboardingAlreadyWithUs": "Already with us? ",
   "commonBack": "Back",
+  "commonSearch": "Search",
+  "commonClose": "Close",
+  "commonRemove": "Remove",
   "illoActiveInvoices": "Active Invoices",
   "illoKitchen": "Kitchen",
   "illoSmartphone": "Smartphone",
@@ -713,6 +751,7 @@
     }
   },
   "settingsAppearance": "Appearance",
+  "settingsCurrency": "Currency",
   "appearanceSystem": "System",
   "appearanceLight": "Light",
   "appearanceDark": "Dark",
@@ -782,6 +821,19 @@
   "loadingNotifications": "Loading notifications…",
   "loadingSecurity": "Checking security settings…",
   "authTermsAgreement": "I agree to the {terms} and {privacy}.",
+  "authTermsDialogTitle": "Before you continue",
+  "authTermsDialogBody": "This creates a new DocsBuddy account. Please read and accept the {terms} and {privacy}.",
+  "@authTermsDialogBody": {
+    "placeholders": {
+      "terms": {
+        "type": "String"
+      },
+      "privacy": {
+        "type": "String"
+      }
+    }
+  },
+  "authTermsDialogAgree": "Agree and continue",
   "@authTermsAgreement": {
     "placeholders": {
       "terms": {

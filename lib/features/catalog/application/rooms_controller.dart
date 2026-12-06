@@ -61,6 +61,13 @@ class RoomsController extends AsyncNotifier<List<Location>> {
     ref.invalidate(assetsProvider);
   }
 
+  /// Deletes the room; its things stay, with no room.
+  Future<void> delete(Location room) async {
+    await _repo.deleteLocation(room.id);
+    ref.invalidateSelf();
+    ref.invalidate(assetsProvider);
+  }
+
   Future<void> setPhoto(Location room, PickedMedia photo) async {
     await _repo.setLocationImage(room.id, bytes: photo.bytes, fileName: photo.name, mimeType: photo.imageMime);
     ref.invalidateSelf();

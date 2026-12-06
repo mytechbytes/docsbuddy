@@ -23,6 +23,8 @@ import '../../../core/l10n/language_controller.dart';
 import 'language_picker.dart';
 import '../../../core/theme/app_theme.dart';
 import '../application/appearance_controller.dart';
+import '../application/currency_controller.dart';
+import '../domain/currency.dart';
 import '../domain/appearance.dart';
 
 /// Design screen 15 — Settings: Account / Notifications / Family sections
@@ -147,6 +149,12 @@ class SettingsPage extends ConsumerWidget {
               title: context.l10n.settingsAppearance,
               onTap: () => _pickAppearance(context, ref),
               trailing: SettingsValue(_appearanceName(context, ref.watch(appearanceProvider))),
+            ),
+            SettingsRow(
+              icon: Icons.payments_outlined,
+              title: context.l10n.settingsCurrency,
+              onTap: () => _pickCurrency(context, ref),
+              trailing: SettingsValue(ref.watch(currencyProvider).code),
             ),
             SettingsRow(
               icon: Icons.language_outlined,
@@ -317,6 +325,30 @@ String _appearanceName(BuildContext context, AppearanceMode mode) => switch (mod
       AppearanceMode.light => context.l10n.appearanceLight,
       AppearanceMode.dark => context.l10n.appearanceDark,
     };
+
+Future<void> _pickCurrency(BuildContext context, WidgetRef ref) async {
+  final current = ref.read(currencyProvider);
+  final picked = await showModalBottomSheet<Currency>(
+    context: context,
+    isScrollControlled: true,
+    builder: (context) => SafeArea(
+      child: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (final currency in Currency.values)
+              ListTile(
+                title: Text('${currency.code} · ${currency.symbol}', style: const TextStyle(fontWeight: FontWeight.w600)),
+                trailing: currency == current ? Icon(Icons.check, color: context.palette.success) : null,
+                onTap: () => Navigator.of(context).pop(currency),
+              ),
+          ],
+        ),
+      ),
+    ),
+  );
+  if (picked != null) await ref.read(currencyProvider.notifier).set(picked);
+}
 
 Future<void> _pickAppearance(BuildContext context, WidgetRef ref) async {
   final current = ref.read(appearanceProvider);

@@ -161,7 +161,7 @@ class _AddReminderPageState extends ConsumerState<AddReminderPage> {
           style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: context.palette.text),
         ),
         actions: [
-          IconButton(icon: Icon(Icons.close, color: context.palette.text), onPressed: () => Navigator.of(context).pop()),
+          IconButton(tooltip: context.l10n.commonClose, icon: Icon(Icons.close, color: context.palette.text), onPressed: () => Navigator.of(context).pop()),
         ],
       ),
       body: Column(

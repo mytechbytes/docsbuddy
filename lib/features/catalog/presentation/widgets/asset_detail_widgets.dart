@@ -14,11 +14,17 @@ class AddPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
+    return Semantics(
+      button: true,
+      label: context.l10n.commonAdd,
+      excludeSemantics: true,
+      onTap: onTap,
+      child: InkWell(
       borderRadius: BorderRadius.circular(999),
       onTap: onTap,
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+        constraints: const BoxConstraints(minHeight: 44),
+        padding: const EdgeInsets.symmetric(horizontal: 14),
         decoration: BoxDecoration(color: context.palette.inverseSurface, borderRadius: BorderRadius.circular(999)),
         child: Row(
           mainAxisSize: MainAxisSize.min,
@@ -29,7 +35,7 @@ class AddPill extends StatelessWidget {
           ],
         ),
       ),
-    );
+    ));
   }
 }
 

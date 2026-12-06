@@ -16,12 +16,25 @@ void main() {
     container.listen(profileProvider, (_, _) {});
   });
 
-  test('updateInfo normalises the phone and emits the saved profile', () async {
+  test('updateInfo saves the name and leaves the number to its own code check', () async {
     await container.read(profileProvider.future);
     await container.read(profileProvider.notifier).updateInfo(displayName: 'Anand', phone: '+91 98123 45678');
     final p = container.read(profileProvider).requireValue;
     expect(p.displayName, 'Anand');
-    expect(p.phone, '+919812345678');
+    expect(p.phone, isNull);
+  });
+
+  test('a number is set by a texted code and taken off with the password', () async {
+    await container.read(profileProvider.future);
+    final profile = container.read(profileProvider.notifier);
+    final phone = await profile.requestPhoneCode('+91 98123 45678', 'Passw0rd');
+    expect(phone, '+919812345678');
+    await expectLater(profile.confirmPhone(phone, '111111'), throwsA(isA<AuthFailure>()));
+    expect(container.read(profileProvider).requireValue.phone, isNull);
+    await profile.confirmPhone(phone, '123456');
+    expect(container.read(profileProvider).requireValue.phone, '+919812345678');
+    await profile.removePhone('Passw0rd');
+    expect(container.read(profileProvider).requireValue.phone, isNull);
   });
 
   test('an invalid phone is rejected without saving', () async {

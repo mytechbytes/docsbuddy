@@ -329,6 +329,18 @@ class FakeCatalogRepository implements CatalogRepository {
   }
 
   @override
+  Future<void> deleteLocation(String id) async {
+    await _delay();
+    final i = _indexOf(_locations, (l) => l.id == id, 'Room');
+    final gone = _locations.removeAt(i);
+    for (var j = 0; j < _assets.length; j++) {
+      if (_assets[j].locationId == gone.id || (_assets[j].locationName ?? '').toLowerCase() == gone.name.toLowerCase()) {
+        _assets[j] = _assets[j].copyWith(locationName: null, locationId: null);
+      }
+    }
+  }
+
+  @override
   Future<void> reorderLocations(List<String> orderedIds) async {
     await _delay();
     int rank(Location l) {

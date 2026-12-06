@@ -40,6 +40,7 @@ class AuthController extends AsyncNotifier<void> {
   /// [acceptedTerms] must be true — the sign-up form's checkbox.
   Future<bool> signUp(String name, String email, String password, {required bool acceptedTerms}) => _run(() {
         if (!acceptedTerms) throw const ValidationFailure('Please accept the Terms to continue.', reason: FailureReason.termsRequired);
+        validatePasswordRule(password);
         return _signUpAllowingConfirmation(name.trim(), email.trim(), password);
       });
 
@@ -53,11 +54,12 @@ class AuthController extends AsyncNotifier<void> {
     }
   }
 
-  Future<bool> google() => _run(_repo.signInWithGoogle);
+  /// [terms] is asked only if the provider's sign-in makes a new account.
+  Future<bool> google({TermsCheck? terms}) => _run(() => _repo.signInWithGoogle(terms: terms));
 
-  Future<bool> apple() => _run(_repo.signInWithApple);
+  Future<bool> apple({TermsCheck? terms}) => _run(() => _repo.signInWithApple(terms: terms));
 
-  Future<bool> microsoft() => _run(_repo.signInWithMicrosoft);
+  Future<bool> microsoft({TermsCheck? terms}) => _run(() => _repo.signInWithMicrosoft(terms: terms));
 
   Future<bool> sendResetCode(String email) => _run(() => _repo.sendPasswordResetCode(email.trim()));
 

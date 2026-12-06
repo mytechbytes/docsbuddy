@@ -58,7 +58,7 @@ class ApiAuthRepository implements AuthRepository {
   @override
   Stream<AppFailure> get callbackFailures => const Stream.empty();
 
-  Future<void> _took(Json result, {String? password}) async {
+  Future<void> _took(Json result, {String? password, TermsCheck? terms}) async {
     final status = await _client.acceptSignIn(result);
     switch (status) {
       case 'signed_in':
@@ -69,7 +69,7 @@ class ApiAuthRepository implements AuthRepository {
         throw const AuthFailure('Check your email to confirm your address, then sign in.',
             reason: FailureReason.emailNotConfirmed);
       case 'registration_required':
-        await _finishJoining(result['flow'] as String);
+        await _finishJoining(result['flow'] as String, terms);
       case 'link_required':
         throw const AuthFailure(
             'There is an account with this email already. Sign in with its password, then connect this sign-in from Security.',
@@ -79,8 +79,12 @@ class ApiAuthRepository implements AuthRepository {
     }
   }
 
-  /// A first sign-in with a provider: the name it gave is used, and the terms the sign-in screen names are accepted.
-  Future<void> _finishJoining(String flow) async {
+  /// A first sign-in with a provider makes a new account: the name it gave is used, once the person has accepted the
+  /// Terms ([terms] asks them; without it, or on a no, nothing is made).
+  Future<void> _finishJoining(String flow, TermsCheck? terms) async {
+    if (terms == null || !await terms()) {
+      throw const AuthFailure('Please accept the Terms to continue.', reason: FailureReason.termsRequired);
+    }
     final pending = await _client.get('/api/v1/app/auth/registration', query: {'flow': flow}) as Json;
     final done = await _client.post('/api/v1/app/auth/registration', auth: false, body: {
       'flow': flow,
@@ -117,7 +121,7 @@ class ApiAuthRepository implements AuthRepository {
     return List.generate(64, (_) => alphabet[_random.nextInt(alphabet.length)]).join();
   }
 
-  Future<void> _browserSignIn(String provider) => guardApi(() async {
+  Future<void> _browserSignIn(String provider, TermsCheck? terms) => guardApi(() async {
         final verifier = _random64();
         final challenge = base64Url.encode(sha256.convert(ascii.encode(verifier)).bytes).replaceAll('=', '');
         final state = base64Url.encode(List.generate(18, (_) => _random.nextInt(256))).replaceAll('=', '');
@@ -144,7 +148,7 @@ class ApiAuthRepository implements AuthRepository {
         if (q['code'] != null) {
           final result = await _client.post('/api/v1/app/auth/oauth/token',
               auth: false, body: {'code': q['code'], 'codeVerifier': verifier}) as Json;
-          return _took(result);
+          return _took(result, terms: terms);
         }
         final status = q['status'];
         if (status == 'mfa_required') {
@@ -152,19 +156,19 @@ class ApiAuthRepository implements AuthRepository {
           onSignedIn?.call();
           return;
         }
-        if (status == 'registration_required') return _finishJoining(q['flow'] ?? '');
+        if (status == 'registration_required') return _finishJoining(q['flow'] ?? '', terms);
         if (status == 'link_required') return _took({'status': 'link_required'});
         throw const AuthFailure('Sign-in didn’t finish. Please try again.', reason: FailureReason.signInIncomplete);
       });
 
   @override
-  Future<void> signInWithGoogle() => _browserSignIn('google');
+  Future<void> signInWithGoogle({TermsCheck? terms}) => _browserSignIn('google', terms);
 
   @override
-  Future<void> signInWithApple() => _browserSignIn('apple');
+  Future<void> signInWithApple({TermsCheck? terms}) => _browserSignIn('apple', terms);
 
   @override
-  Future<void> signInWithMicrosoft() => _browserSignIn('microsoft');
+  Future<void> signInWithMicrosoft({TermsCheck? terms}) => _browserSignIn('microsoft', terms);
 
   @override
   Future<void> sendPasswordResetCode(String email) =>

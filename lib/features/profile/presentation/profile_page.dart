@@ -20,6 +20,8 @@ import '../../catalog/presentation/widgets/catalog_widgets.dart';
 import '../../family/application/family_controller.dart';
 import '../../family/domain/family_models.dart';
 import '../application/profile_providers.dart';
+import '../domain/phone_validation.dart';
+import 'widgets/phone_code_dialog.dart';
 import '../domain/profile.dart';
 import '../../../routing/app_routes.dart';
 import '../../../core/l10n/l10n.dart';
@@ -188,19 +190,46 @@ class _EditInfoSheetState extends ConsumerState<_EditInfoSheet> {
     super.dispose();
   }
 
+  /// Saves the name; then, if the number was changed, proves it: the password, then the code texted to it (a blank field
+  /// takes the number off). The sheet stays open when the number is not confirmed.
   Future<void> _save() async {
     try {
+      final phone = validatePhoneInput(_phone.text);
       await withLoader(
         context,
         context.l10n.loadingSavingProfile,
         () => ref.read(profileProvider.notifier).updateInfo(displayName: _name.text, phone: _phone.text),
       );
+      if (!mounted) return;
+      if (phone != (normalizePhone(widget.profile.phone ?? '') ?? '') && !await _changePhone(phone)) return;
       if (mounted) Navigator.of(context).pop(true);
     } on ValidationFailure catch (e) {
       if (mounted) setState(() => _phoneError = context.failureText(e));
     } catch (e, stack) {
       if (mounted) context.showFailure(e, stack);
     }
+  }
+
+  /// [phone] is E.164, or '' to remove the number. True once the account has the change.
+  Future<bool> _changePhone(String phone) async {
+    final l = context.l10n;
+    final profile = ref.read(profileProvider.notifier);
+    final proof = await askForProof(context);
+    if (proof == null || !mounted) return false;
+    if (phone.isEmpty) {
+      return runAction(context, () => profile.removePhone(proof.password),
+          loading: l.loadingRemovingPhone, success: l.profilePhoneRemoved);
+    }
+    var sent = false;
+    await runAction(context, () async {
+      await profile.requestPhoneCode(phone, proof.password);
+      sent = true;
+    }, loading: l.loadingSendingCode);
+    if (!sent || !mounted) return false;
+    final code = await askForPhoneCode(context, phone);
+    if (code == null || !mounted) return false;
+    return runAction(context, () => profile.confirmPhone(phone, code),
+        loading: l.loadingCheckingCode, success: l.profilePhoneSaved);
   }
 
   @override

@@ -51,7 +51,10 @@ void accountFlows() {
       expect(find.text(l.memberCount(1)), findsOneWidget);
 
       await ui.press(l.familyInviteMember);
+      expect(find.text(l.familyInviteAsTitle), findsOneWidget);
+      await ui.tapText(l.roleViewer);
       expect(find.text(l.familyInviteTitle), findsOneWidget);
+      expect(find.textContaining(l.roleViewer), findsWidgets);
       await ui.press(l.familyCopyCode);
       await ui.expectMessage(l.familyCodeCopied);
 
@@ -138,6 +141,37 @@ void accountFlows() {
       expect(ui.location, AppRoutes.signIn);
     });
 
+    appTest('a new mobile number is confirmed by the password and a texted code, and can be taken off', (tester, app) async {
+      final ui = await app.launchSignedIn(tester);
+      final l = ui.l;
+      await ui.tab(AppTab.settings);
+      await ui.tapText(l.settingsPersonalInfo);
+      await ui.tapText(l.profileEditInfo);
+
+      await ui.enter(ui.field(l.profilePhone), '+91 98123 45678');
+      await ui.press(l.commonSave);
+      await ui.enter(ui.field(l.securityPasswordLabel), testPassword);
+      await ui.tapText(l.commonContinue);
+      expect(find.text(l.profilePhoneCodeTitle), findsOneWidget);
+      await ui.enter(ui.field(l.mfaCodeLabel), '000000');
+      await ui.tapText(l.commonContinue);
+      expect((await app.query(tester, app.profile.get)).phone, isNull, reason: 'a wrong code changes nothing');
+
+      await ui.press(l.commonSave);
+      await ui.enter(ui.field(l.securityPasswordLabel), testPassword);
+      await ui.tapText(l.commonContinue);
+      await ui.enter(ui.field(l.mfaCodeLabel), '123456');
+      await ui.tapText(l.commonContinue);
+      expect((await app.query(tester, app.profile.get)).phone, '+919812345678');
+
+      await ui.tapText(l.profileEditInfo);
+      await ui.enter(ui.field(l.profilePhone), '');
+      await ui.press(l.commonSave);
+      await ui.enter(ui.field(l.securityPasswordLabel), testPassword);
+      await ui.tapText(l.commonContinue);
+      expect((await app.query(tester, app.profile.get)).phone, isNull);
+    });
+
     appTest('deleting the account asks twice, then signs out', (tester, app) async {
       final ui = await app.launchSignedIn(tester);
       final l = ui.l;
@@ -158,6 +192,15 @@ void accountFlows() {
   });
 
   group('preferences', () {
+    appTest('the currency prices are written in can be chosen', (tester, app) async {
+      final ui = await app.launchSignedIn(tester);
+      final l = ui.l;
+      await ui.tab(AppTab.settings);
+      await ui.tapText(l.settingsCurrency);
+      await ui.tapText('USD · \$');
+      expect(find.text('USD'), findsOneWidget, reason: 'the row says which one is chosen');
+    });
+
     appTest('dark appearance and language are applied and survive a relaunch', (tester, app) async {
       final ui = await app.launchSignedIn(tester);
       await ui.tab(AppTab.settings);
@@ -239,7 +282,7 @@ void accountFlows() {
       }
 
       await submit(testPassword, 'short', 'short');
-      expect(find.text(l.errorNewPasswordTooShort), findsOneWidget);
+      expect(find.text(l.errorPasswordRequirements), findsOneWidget);
       await submit(testPassword, 'NewSecret#1', 'NewSecret#2');
       expect(find.text(l.errorPasswordMismatch), findsOneWidget);
       await submit('wrong-password', 'NewSecret#1', 'NewSecret#1');

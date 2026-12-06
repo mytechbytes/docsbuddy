@@ -26,7 +26,11 @@ void main() {
     for (final language in AppLanguage.explicit) {
       final strings = await AppLocalizations.delegate.load(language.locale!);
       for (final reason in FailureReason.values) {
-        final args = reason == FailureReason.uploadsFailed ? const <Object>[1, 2] : const <Object>[];
+        final args = switch (reason) {
+          FailureReason.uploadsFailed => const <Object>[1, 2],
+          FailureReason.fileTooLarge => const <Object>['scan.pdf', 25],
+          _ => const <Object>[],
+        };
         final text = localizeFailure(strings, ServerFailure('fallback', reason: reason, args: args));
         expect(text, isNot('fallback'), reason: '$reason in ${language.code}');
         expect(text.trim(), isNotEmpty, reason: '$reason in ${language.code}');

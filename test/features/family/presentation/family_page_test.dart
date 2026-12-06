@@ -31,6 +31,9 @@ void main() {
 
     await tester.tap(find.text('Invite member'));
     await settle(tester);
+    expect(find.text('Invite as'), findsOneWidget);
+    await tester.tap(find.text('Member'));
+    await settle(tester);
     expect(find.text('Invite a member'), findsOneWidget);
     expect(find.text('Copy code'), findsOneWidget);
   });

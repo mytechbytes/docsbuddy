@@ -169,6 +169,7 @@ class _ImageViewerPageState extends State<ImageViewerPage> {
         actions: [
           if (widget.onShare != null || widget.bytes != null)
             IconButton(
+              tooltip: context.l10n.commonShare,
               icon: const Icon(Icons.share_outlined, color: Colors.white),
               onPressed: () => widget.onShare != null
                   ? widget.onShare!()

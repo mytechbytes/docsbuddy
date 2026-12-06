@@ -111,6 +111,8 @@ class PerAccountCatalog implements CatalogRepository {
   @override
   Future<void> updateLocation(String id, {String? name}) => _mine.updateLocation(id, name: name);
   @override
+  Future<void> deleteLocation(String id) => _mine.deleteLocation(id);
+  @override
   Future<void> reorderLocations(List<String> orderedIds) => _mine.reorderLocations(orderedIds);
   @override
   Future<void> setLocationImage(String locationId, {required Uint8List bytes, required String fileName, required String mimeType}) =>
@@ -119,6 +121,17 @@ class PerAccountCatalog implements CatalogRepository {
 
 /// A new account: no assets, reminders or rooms.
 FakeCatalogRepository emptyCatalog() => FakeCatalogRepository(seed: false);
+
+/// A catalog that counts how often the dashboard's reminders are read.
+class CountingCatalog extends FakeCatalogRepository {
+  int reads = 0;
+
+  @override
+  Future<List<Reminder>> upcomingReminders({int? withinDays}) {
+    reads++;
+    return super.upcomingReminders(withinDays: withinDays);
+  }
+}
 
 /// A catalog whose reads and writes can be made to fail like a lost connection.
 class FlakyCatalog extends FakeCatalogRepository {

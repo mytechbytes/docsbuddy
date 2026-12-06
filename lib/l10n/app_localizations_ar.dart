@@ -301,6 +301,11 @@ class AppLocalizationsAr extends AppLocalizations {
       'لا يستطيع DocsBuddy استخدام الكاميرا أو الصور. اسمح بالوصول من إعدادات الهاتف ثم حاول مجددًا.';
 
   @override
+  String errorFileTooLarge(String name, int limit) {
+    return '«$name» أكبر من $limit ميغابايت، وهو الحد الأقصى الذي يحفظه DocsBuddy. اختر ملفًا أصغر.';
+  }
+
+  @override
   String get errorRoomNameRequired => 'يُرجى تسمية الغرفة.';
 
   @override
@@ -332,7 +337,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get errorTermsRequired => 'يُرجى قبول الشروط للمتابعة.';
 
   @override
-  String get errorPasswordRequirements => 'يُرجى استيفاء متطلبات كلمة المرور.';
+  String get errorPasswordRequirements =>
+      'استخدم من 8 إلى 128 حرفًا، مع حرف كبير ورقم.';
 
   @override
   String get errorPasswordMismatch => 'كلمتا المرور غير متطابقتين.';
@@ -792,6 +798,17 @@ class AppLocalizationsAr extends AppLocalizations {
   String get catalogRenameRoom => 'إعادة تسمية الغرفة';
 
   @override
+  String get catalogDeleteRoomTitle => 'حذف هذه الغرفة؟';
+
+  @override
+  String catalogDeleteRoomMessage(String name) {
+    return 'ستُحذف «$name». تبقى أغراضها دون غرفة. لا يمكن التراجع عن هذا.';
+  }
+
+  @override
+  String get loadingDeletingRoom => 'جارٍ حذف الغرفة…';
+
+  @override
   String catalogSince(String date) {
     return 'منذ $date';
   }
@@ -1096,6 +1113,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get familyInviteTitle => 'دعوة عضو';
 
   @override
+  String get familyInviteAsTitle => 'دعوة بصفة';
+
+  @override
   String familyInviteBody(String role) {
     return 'شارك هذا الرمز. يمكنه الانضمام بصفة $role. تنتهي صلاحيته خلال 7 أيام.';
   }
@@ -1165,6 +1185,26 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get profilePhone => 'رقم الهاتف';
+
+  @override
+  String get profilePhoneCodeTitle => 'أكّد رقمك';
+
+  @override
+  String profilePhoneCodeBody(String phone) {
+    return 'أرسلنا رمزًا من 6 أرقام في رسالة نصية إلى $phone.';
+  }
+
+  @override
+  String get profilePhoneSaved => 'تم حفظ رقم الجوال';
+
+  @override
+  String get profilePhoneRemoved => 'تمت إزالة رقم الجوال';
+
+  @override
+  String get loadingCheckingCode => 'جارٍ التحقق من الرمز…';
+
+  @override
+  String get loadingRemovingPhone => 'جارٍ إزالة الرقم…';
 
   @override
   String get profileDocuments => 'المستندات';
@@ -1457,6 +1497,15 @@ class AppLocalizationsAr extends AppLocalizations {
   String get commonBack => 'رجوع';
 
   @override
+  String get commonSearch => 'بحث';
+
+  @override
+  String get commonClose => 'إغلاق';
+
+  @override
+  String get commonRemove => 'إزالة';
+
+  @override
   String get illoActiveInvoices => 'الفواتير الفعّالة';
 
   @override
@@ -1481,6 +1530,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get settingsAppearance => 'المظهر';
+
+  @override
+  String get settingsCurrency => 'العملة';
 
   @override
   String get appearanceSystem => 'النظام';
@@ -1664,6 +1716,17 @@ class AppLocalizationsAr extends AppLocalizations {
   String authTermsAgreement(String terms, String privacy) {
     return 'أوافق على $terms و$privacy.';
   }
+
+  @override
+  String get authTermsDialogTitle => 'قبل المتابعة';
+
+  @override
+  String authTermsDialogBody(String terms, String privacy) {
+    return 'سيُنشئ هذا حسابًا جديدًا في DocsBuddy. يرجى قراءة $terms و$privacy والموافقة عليهما.';
+  }
+
+  @override
+  String get authTermsDialogAgree => 'أوافق وأتابع';
 
   @override
   String catalogRoomSummary(String appliances) {

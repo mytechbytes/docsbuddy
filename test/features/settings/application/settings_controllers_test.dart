@@ -73,13 +73,13 @@ void main() {
 
     test('validates before touching the backend', () async {
       await expectLater(submit('old', 'short'), throwsA(isA<ValidationFailure>()));
-      await expectLater(submit('old', 'longenough', 'mismatch'), throwsA(isA<ValidationFailure>()));
+      await expectLater(submit('old', 'Longenough1', 'Mismatch1'), throwsA(isA<ValidationFailure>()));
       verifyNever(() => auth.changePassword(current: any(named: 'current'), fresh: any(named: 'fresh')));
     });
 
     test('the current password is always asked for', () async {
       await expectLater(
-        submit('', 'longenough'),
+        submit('', 'Longenough1'),
         throwsA(isA<AuthFailure>().having((f) => f.reason, 'reason', FailureReason.currentPasswordIncorrect)),
       );
       verifyNever(() => auth.changePassword(current: any(named: 'current'), fresh: any(named: 'fresh')));
@@ -89,15 +89,15 @@ void main() {
       when(() => auth.changePassword(current: any(named: 'current'), fresh: any(named: 'fresh')))
           .thenThrow(const AuthFailure('Invalid login credentials', reason: FailureReason.invalidCredentials));
       await expectLater(
-        submit('wrong', 'longenough'),
+        submit('wrong', 'Longenough1'),
         throwsA(isA<AuthFailure>().having((f) => f.message, 'message', 'Current password is incorrect.')),
       );
     });
 
     test('has the backend check the current password and change it, then ends the other sessions', () async {
-      when(() => auth.changePassword(current: 'current', fresh: 'longenough')).thenAnswer((_) async {});
-      await submit('current', 'longenough');
-      verify(() => auth.changePassword(current: 'current', fresh: 'longenough')).called(1);
+      when(() => auth.changePassword(current: 'current', fresh: 'Longenough1')).thenAnswer((_) async {});
+      await submit('current', 'Longenough1');
+      verify(() => auth.changePassword(current: 'current', fresh: 'Longenough1')).called(1);
       expect(container.read(changePasswordControllerProvider), isA<AsyncData<void>>());
     });
   });

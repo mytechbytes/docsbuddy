@@ -32,7 +32,11 @@ void main() {
     validateResetPassword('Secret12', 'Secret12');
 
     expect(() => validateNewPassword('short', 'short'), throwsA(isA<ValidationFailure>()));
-    expect(() => validateNewPassword('longenough', 'different'), throwsA(isA<ValidationFailure>()));
-    validateNewPassword('longenough', 'longenough');
+    expect(() => validateNewPassword('longenough', 'longenough'), throwsA(isA<ValidationFailure>()), reason: 'no capital, no digit');
+    expect(() => validateNewPassword('Longenough1', 'different'), throwsA(isA<ValidationFailure>()));
+    validateNewPassword('Longenough1', 'Longenough1');
+    // The server's own ceiling.
+    expect(() => validatePasswordRule('A1${'a' * 128}'), throwsA(isA<ValidationFailure>()));
+    validatePasswordRule('A1${'a' * 126}');
   });
 }

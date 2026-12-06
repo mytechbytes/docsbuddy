@@ -303,6 +303,11 @@ class AppLocalizationsHi extends AppLocalizations {
       'DocsBuddy कैमरा या फ़ोटो का उपयोग नहीं कर सकता। फ़ोन की सेटिंग में अनुमति दें, फिर दोबारा कोशिश करें।';
 
   @override
+  String errorFileTooLarge(String name, int limit) {
+    return '“$name” $limit MB से बड़ी है, जो DocsBuddy में रखी जा सकने वाली अधिकतम सीमा है। कोई छोटी फ़ाइल चुनें।';
+  }
+
+  @override
   String get errorRoomNameRequired => 'कृपया कमरे को नाम दें।';
 
   @override
@@ -337,7 +342,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get errorPasswordRequirements =>
-      'कृपया पासवर्ड की आवश्यकताएँ पूरी करें।';
+      '8 से 128 अक्षर उपयोग करें, जिनमें एक बड़ा अक्षर और एक अंक हो।';
 
   @override
   String get errorPasswordMismatch => 'पासवर्ड मेल नहीं खाते।';
@@ -788,6 +793,17 @@ class AppLocalizationsHi extends AppLocalizations {
   String get catalogRenameRoom => 'कमरे का नाम बदलें';
 
   @override
+  String get catalogDeleteRoomTitle => 'यह कमरा हटाएँ?';
+
+  @override
+  String catalogDeleteRoomMessage(String name) {
+    return '“$name” हटा दिया जाएगा। इसकी चीज़ें बिना किसी कमरे के रहेंगी। इसे वापस नहीं किया जा सकता।';
+  }
+
+  @override
+  String get loadingDeletingRoom => 'कमरा हटाया जा रहा है…';
+
+  @override
   String catalogSince(String date) {
     return '$date से';
   }
@@ -1094,6 +1110,9 @@ class AppLocalizationsHi extends AppLocalizations {
   String get familyInviteTitle => 'सदस्य को आमंत्रित करें';
 
   @override
+  String get familyInviteAsTitle => 'इस भूमिका में आमंत्रित करें';
+
+  @override
   String familyInviteBody(String role) {
     return 'यह कोड साझा करें। वे $role के रूप में जुड़ सकते हैं। 7 दिन में समाप्त हो जाएगा।';
   }
@@ -1160,6 +1179,26 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get profilePhone => 'फ़ोन नंबर';
+
+  @override
+  String get profilePhoneCodeTitle => 'अपना नंबर पक्का करें';
+
+  @override
+  String profilePhoneCodeBody(String phone) {
+    return 'हमने $phone पर टेक्स्ट संदेश से 6 अंकों का कोड भेजा है।';
+  }
+
+  @override
+  String get profilePhoneSaved => 'मोबाइल नंबर सहेजा गया';
+
+  @override
+  String get profilePhoneRemoved => 'मोबाइल नंबर हटाया गया';
+
+  @override
+  String get loadingCheckingCode => 'कोड जाँचा जा रहा है…';
+
+  @override
+  String get loadingRemovingPhone => 'नंबर हटाया जा रहा है…';
 
   @override
   String get profileDocuments => 'दस्तावेज़';
@@ -1446,6 +1485,15 @@ class AppLocalizationsHi extends AppLocalizations {
   String get commonBack => 'वापस';
 
   @override
+  String get commonSearch => 'खोजें';
+
+  @override
+  String get commonClose => 'बंद करें';
+
+  @override
+  String get commonRemove => 'हटाएँ';
+
+  @override
   String get illoActiveInvoices => 'सक्रिय बिल';
 
   @override
@@ -1470,6 +1518,9 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get settingsAppearance => 'दिखावट';
+
+  @override
+  String get settingsCurrency => 'मुद्रा';
 
   @override
   String get appearanceSystem => 'सिस्टम';
@@ -1654,6 +1705,17 @@ class AppLocalizationsHi extends AppLocalizations {
   String authTermsAgreement(String terms, String privacy) {
     return 'मैं $terms और $privacy से सहमत हूँ।';
   }
+
+  @override
+  String get authTermsDialogTitle => 'आगे बढ़ने से पहले';
+
+  @override
+  String authTermsDialogBody(String terms, String privacy) {
+    return 'इससे DocsBuddy का एक नया खाता बनेगा। कृपया $terms और $privacy पढ़कर स्वीकार करें।';
+  }
+
+  @override
+  String get authTermsDialogAgree => 'सहमत हैं, आगे बढ़ें';
 
   @override
   String catalogRoomSummary(String appliances) {

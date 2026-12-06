@@ -11,8 +11,11 @@ import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/app_theme.dart';
 
 class AppBarIconButton extends StatelessWidget {
-  const AppBarIconButton(this.icon, {super.key, this.dot = false, this.onTap});
+  const AppBarIconButton(this.icon, {super.key, this.dot = false, this.onTap, this.tooltip});
   final IconData icon;
+
+  /// What a screen reader says and what a long press shows: an icon alone says nothing.
+  final String? tooltip;
   final bool dot;
   final VoidCallback? onTap;
 
@@ -20,6 +23,7 @@ class AppBarIconButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return IconButton(
       onPressed: onTap,
+      tooltip: tooltip,
       padding: const EdgeInsetsDirectional.only(start: 4),
       icon: Stack(
         clipBehavior: Clip.none,

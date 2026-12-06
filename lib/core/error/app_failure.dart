@@ -38,6 +38,12 @@ final class PermissionFailure extends AppFailure {
   const PermissionFailure() : super('The camera or photos are not allowed.', reason: FailureReason.mediaAccessDenied);
 }
 
+/// A picked file is bigger than the app will upload ([limitMb] is the most, in megabytes).
+final class FileTooLargeFailure extends AppFailure {
+  FileTooLargeFailure(String name, int limitMb)
+      : super('“$name” is larger than $limitMb MB.', reason: FailureReason.fileTooLarge, args: [name, limitMb]);
+}
+
 /// Input rejected before (or by) the backend — the message says what to fix.
 final class ValidationFailure extends AppFailure {
   const ValidationFailure(super.message, {super.reason, super.args});
@@ -70,6 +76,7 @@ enum FailureReason {
   nameRequired,
   amountInvalid,
   mediaAccessDenied,
+  fileTooLarge,
   roomNameRequired,
   familyNameRequired,
   inviteCodeInvalid,

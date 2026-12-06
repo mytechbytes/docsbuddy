@@ -14,6 +14,7 @@ import '../application/auth_providers.dart';
 import '../domain/password_policy.dart';
 import 'password_texts.dart';
 import 'widgets/auth_widgets.dart';
+import 'widgets/terms_dialog.dart';
 import '../../../routing/app_routes.dart';
 import '../../../core/l10n/rich_template.dart';
 import '../../../core/l10n/l10n.dart';
@@ -77,7 +78,7 @@ class _SignUpPageState extends ConsumerState<SignUpPage> {
     final ok = await withLoader(
       context,
       context.l10n.loadingOpeningGoogle,
-      () => ref.read(authControllerProvider.notifier).google(),
+      () => ref.read(authControllerProvider.notifier).google(terms: () async => true),
     );
     if (ok && mounted) context.go(AppRoutes.dashboard);
   }
@@ -87,7 +88,7 @@ class _SignUpPageState extends ConsumerState<SignUpPage> {
     final ok = await withLoader(
       context,
       context.l10n.loadingOpeningApple,
-      () => ref.read(authControllerProvider.notifier).apple(),
+      () => ref.read(authControllerProvider.notifier).apple(terms: () async => true),
     );
     if (ok && mounted) context.go(AppRoutes.dashboard);
   }
@@ -97,7 +98,7 @@ class _SignUpPageState extends ConsumerState<SignUpPage> {
     final ok = await withLoader(
       context,
       context.l10n.loadingOpeningMicrosoft,
-      () => ref.read(authControllerProvider.notifier).microsoft(),
+      () => ref.read(authControllerProvider.notifier).microsoft(terms: () async => true),
     );
     if (ok && mounted) context.go(AppRoutes.dashboard);
   }
@@ -168,10 +169,6 @@ class _StrengthBar extends StatelessWidget {
   }
 }
 
-/// The site's pages the Terms and the Privacy Policy are read on.
-final _termsUrl = Uri.parse('https://docsbuddy.mytechbytes.in/terms');
-final _privacyUrl = Uri.parse('https://docsbuddy.mytechbytes.in/privacy');
-
 class _TermsRow extends StatefulWidget {
   const _TermsRow({required this.value, required this.onChanged});
   final bool value;
@@ -182,8 +179,8 @@ class _TermsRow extends StatefulWidget {
 }
 
 class _TermsRowState extends State<_TermsRow> {
-  late final TapGestureRecognizer _terms = TapGestureRecognizer()..onTap = () => _open(_termsUrl);
-  late final TapGestureRecognizer _privacy = TapGestureRecognizer()..onTap = () => _open(_privacyUrl);
+  late final TapGestureRecognizer _terms = TapGestureRecognizer()..onTap = () => _open(termsUrl);
+  late final TapGestureRecognizer _privacy = TapGestureRecognizer()..onTap = () => _open(privacyUrl);
 
   @override
   void dispose() {
@@ -205,24 +202,42 @@ class _TermsRowState extends State<_TermsRow> {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        GestureDetector(
-          key: const Key('termsCheckbox'),
+        Semantics(
+          checked: value,
+          // The sentence beside it is the label.
+          label: context.l10n.authTermsAgreement(context.l10n.authTermsOfService, context.l10n.authPrivacyPolicy),
+          excludeSemantics: true,
           onTap: () => widget.onChanged(!value),
-          child: Container(
-            width: 20,
-            height: 20,
-            margin: const EdgeInsets.only(top: 1),
-            decoration: BoxDecoration(
-              color: value ? context.palette.accent : context.palette.surface,
-              borderRadius: BorderRadius.circular(6),
-              border: Border.all(color: value ? context.palette.accent : context.palette.fieldBorder, width: 1.5),
+          child: GestureDetector(
+            key: const Key('termsCheckbox'),
+            behavior: HitTestBehavior.opaque,
+            onTap: () => widget.onChanged(!value),
+            // The box is 20 pixels; what answers a touch is 44.
+            child: SizedBox(
+              width: 44,
+              height: 44,
+              child: Align(
+                alignment: AlignmentDirectional.topStart,
+                child: Container(
+                  width: 20,
+                  height: 20,
+                  margin: const EdgeInsetsDirectional.only(top: 12),
+                  decoration: BoxDecoration(
+                    color: value ? context.palette.accent : context.palette.surface,
+                    borderRadius: BorderRadius.circular(6),
+                    border: Border.all(color: value ? context.palette.accent : context.palette.fieldBorder, width: 1.5),
+                  ),
+                  child: value ? const Icon(Icons.check, size: 14, color: Colors.white) : null,
+                ),
+              ),
             ),
-            child: value ? const Icon(Icons.check, size: 14, color: Colors.white) : null,
           ),
         ),
-        const SizedBox(width: 10),
+        const SizedBox(width: 2),
         Expanded(
-          child: Text.rich(
+          child: Padding(
+            padding: const EdgeInsets.only(top: 12),
+            child: Text.rich(
             TextSpan(
               style: TextStyle(fontSize: 12, height: 1.45, color: context.palette.textSecondary),
               children: richTemplate(context.l10n.authTermsAgreement('{terms}', '{privacy}'), {
@@ -230,6 +245,7 @@ class _TermsRowState extends State<_TermsRow> {
                 'privacy': TextSpan(text: context.l10n.authPrivacyPolicy, style: link, recognizer: _privacy),
               }),
             ),
+          ),
           ),
         ),
       ],

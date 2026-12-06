@@ -37,7 +37,7 @@ extension ReminderKindStyle on ReminderKind {
         ReminderKind.pollution => Icons.eco_outlined,
         ReminderKind.amc => Icons.build_outlined,
         ReminderKind.service => Icons.settings_outlined,
-        ReminderKind.tax => Icons.currency_rupee,
+        ReminderKind.tax => Icons.receipt_long_outlined,
         ReminderKind.warranty => Icons.verified_outlined,
         ReminderKind.registration => Icons.description_outlined,
         ReminderKind.fitness => Icons.monitor_heart_outlined,

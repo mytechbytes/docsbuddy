@@ -96,10 +96,12 @@ class FamilyPage extends ConsumerWidget {
   }
 
   Future<void> _inviteSheet(BuildContext context, WidgetRef ref) async {
+    final role = await _pickRole(context, context.l10n.familyInviteAsTitle, FamilyRole.member);
+    if (role == null || !context.mounted) return;
     FamilyInvite? invite;
     await runAction(
       context,
-      () async => invite = await _family(ref).invite(),
+      () async => invite = await _family(ref).invite(role),
       loading: context.l10n.loadingCreatingInvite,
     );
     if (invite == null || !context.mounted) return;
@@ -112,7 +114,14 @@ class FamilyPage extends ConsumerWidget {
   }
 
   Future<void> _changeRole(BuildContext context, WidgetRef ref, FamilyMember member) async {
-    final role = await showModalBottomSheet<FamilyRole>(
+    final role = await _pickRole(context, context.l10n.familyChangeRoleTitle(member.displayName), member.role);
+    if (role == null || !context.mounted) return;
+    await runAction(context, () => _family(ref).changeRole(member, role), loading: context.l10n.loadingUpdatingRole);
+  }
+
+  /// Asks which of the roles an admin can give; null when the person backs out. [current] is ticked.
+  Future<FamilyRole?> _pickRole(BuildContext context, String title, FamilyRole current) {
+    return showModalBottomSheet<FamilyRole>(
       context: context,
       backgroundColor: context.palette.surface,
       shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
@@ -123,8 +132,7 @@ class FamilyPage extends ConsumerWidget {
           children: [
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 16, 20, 4),
-              child: Text(context.l10n.familyChangeRoleTitle(member.displayName),
-                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: context.palette.text)),
+              child: Text(title, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: context.palette.text)),
             ),
             for (final r in FamilyRole.assignable)
               ListTile(
@@ -133,15 +141,13 @@ class FamilyPage extends ConsumerWidget {
                   r.description(context),
                   style: TextStyle(fontSize: 12, color: context.palette.textMuted),
                 ),
-                trailing: r == member.role ? Icon(Icons.check, color: context.palette.success) : null,
+                trailing: r == current ? Icon(Icons.check, color: context.palette.success) : null,
                 onTap: () => Navigator.pop(ctx, r),
               ),
           ],
         ),
       ),
     );
-    if (role == null || !context.mounted) return;
-    await runAction(context, () => _family(ref).changeRole(member, role), loading: context.l10n.loadingUpdatingRole);
   }
 
   Future<void> _switchSheet(BuildContext context, WidgetRef ref) async {

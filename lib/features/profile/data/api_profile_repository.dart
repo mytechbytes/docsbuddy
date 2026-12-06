@@ -6,8 +6,8 @@ import '../../../core/data/json.dart';
 import '../../../core/logging/app_logger.dart';
 import '../domain/profile.dart';
 
-/// The person over the DocsBuddy server. The mobile number is changed by a code the server texts, which the app does
-/// not offer yet: what is typed into the number field is not sent.
+/// The person over the DocsBuddy server. The mobile number is changed by a code the server texts (and the password),
+/// never by the profile form.
 class ApiProfileRepository implements ProfileRepository {
   ApiProfileRepository(this._client, {required this.localTimezone, required this.logger});
 
@@ -51,12 +51,28 @@ class ApiProfileRepository implements ProfileRepository {
   Future<Profile> get() => guardApi(_me);
 
   @override
-  Future<Profile> update({String? displayName, String? phone}) => guardApi(() async {
+  Future<Profile> update({String? displayName}) => guardApi(() async {
         if (displayName != null && displayName.trim().isNotEmpty) {
           final form = await _form(await _client.get('/api/v1/profile') as Json);
           form['name'] = displayName.trim();
           await _client.patch('/api/v1/profile', body: form);
         }
+        return _me();
+      });
+
+  @override
+  Future<void> requestPhoneCode({required String phone, required String currentPassword}) => guardApi(() =>
+      _client.post('/api/v1/profile/phone/code', body: {'phone': phone, 'currentPassword': currentPassword}));
+
+  @override
+  Future<Profile> confirmPhone({required String phone, required String code}) => guardApi(() async {
+        await _client.post('/api/v1/profile/phone/verify', body: {'phone': phone, 'code': code.trim()});
+        return _me();
+      });
+
+  @override
+  Future<Profile> removePhone({required String currentPassword}) => guardApi(() async {
+        await _client.delete('/api/v1/profile/phone', body: {'currentPassword': currentPassword});
         return _me();
       });
 

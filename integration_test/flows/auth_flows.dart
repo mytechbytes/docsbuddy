@@ -26,19 +26,20 @@ void authFlows() {
       expect(find.byIcon(Icons.check), findsNothing);
       await ui.tap(find.byKey(const Key('termsCheckbox')));
 
-      // Nothing else filled in.
+      // Nothing else filled in: the password rule is the first thing the app checks itself.
       await ui.press(l.authCreateAccountCta);
-      await ui.expectMessage('Please enter your name.');
+      await ui.expectMessage(l.errorPasswordRequirements);
 
       await ui.enter(ui.field(l.authFullName), 'Asha Kumar');
       await ui.enter(ui.field(l.commonEmail), 'not-an-email');
-      await ui.enter(ui.field(l.commonPassword), 'short');
+      await ui.enter(ui.field(l.commonPassword), testPassword);
       await ui.press(l.authCreateAccountCta);
       await ui.expectMessage('Enter a valid email address.');
 
       await ui.enter(ui.field(l.commonEmail), testEmail);
+      await ui.enter(ui.field(l.commonPassword), 'short');
       await ui.press(l.authCreateAccountCta);
-      await ui.expectMessage('Password must be at least 8 characters.');
+      await ui.expectMessage(l.errorPasswordRequirements);
 
       await ui.enter(ui.field(l.commonPassword), testPassword);
       await ui.tap(find.byKey(const Key('termsCheckbox'))); // un-tick: refused

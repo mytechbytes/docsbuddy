@@ -1,4 +1,6 @@
+import 'package:docsbuddy/core/l10n/currency_scope.dart';
 import 'package:docsbuddy/core/l10n/l10n.dart';
+import 'package:docsbuddy/features/settings/domain/currency.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -60,6 +62,23 @@ void main() {
   testWidgets('grouping follows the language: 42,000 · 42.000 · 42 000', (tester) async {
     await _inLocale(tester, 'es', (context) => expect(context.formatMoney(42000), '₹ 42.000'));
     await _inLocale(tester, 'fr', (context) => expect(context.formatMoney(42000).replaceAll(RegExp(r'\s'), ' '), '₹ 42 000'));
+  });
+
+  testWidgets('the chosen currency is written before the amount, and a price rebuilds when it changes', (tester) async {
+    final currency = ValueNotifier(Currency.inr);
+    await tester.pumpWidget(ValueListenableBuilder(
+      valueListenable: currency,
+      builder: (_, value, _) => MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        builder: (context, child) => CurrencyScope(currency: value, child: child!),
+        home: Builder(builder: (c) => Text(c.formatMoney(42000))),
+      ),
+    ));
+    expect(find.text('₹ 42,000'), findsOneWidget);
+    currency.value = Currency.eur;
+    await tester.pump();
+    expect(find.text('€ 42,000'), findsOneWidget);
   });
 
   testWidgets('plurals follow each language’s rules, including Arabic’s six forms', (tester) async {

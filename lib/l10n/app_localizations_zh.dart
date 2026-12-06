@@ -294,6 +294,11 @@ class AppLocalizationsZh extends AppLocalizations {
   String get errorMediaAccessDenied => 'DocsBuddy 无法使用相机或照片。请在手机设置中允许访问，然后重试。';
 
   @override
+  String errorFileTooLarge(String name, int limit) {
+    return '“$name”超过 $limit MB，这是 DocsBuddy 能保存的上限。请选择更小的文件。';
+  }
+
+  @override
   String get errorRoomNameRequired => '请为房间命名。';
 
   @override
@@ -324,7 +329,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get errorTermsRequired => '请先接受条款以继续。';
 
   @override
-  String get errorPasswordRequirements => '请满足密码要求。';
+  String get errorPasswordRequirements => '请使用 8 到 128 个字符，包含一个大写字母和一个数字。';
 
   @override
   String get errorPasswordMismatch => '两次输入的密码不一致。';
@@ -763,6 +768,17 @@ class AppLocalizationsZh extends AppLocalizations {
   String get catalogRenameRoom => '重命名房间';
 
   @override
+  String get catalogDeleteRoomTitle => '删除这个房间？';
+
+  @override
+  String catalogDeleteRoomMessage(String name) {
+    return '“$name”将被删除。其中的物品会保留，但不再属于任何房间。此操作无法撤销。';
+  }
+
+  @override
+  String get loadingDeletingRoom => '正在删除房间…';
+
+  @override
   String catalogSince(String date) {
     return '自 $date';
   }
@@ -1058,6 +1074,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get familyInviteTitle => '邀请成员';
 
   @override
+  String get familyInviteAsTitle => '邀请为';
+
+  @override
   String familyInviteBody(String role) {
     return '分享此邀请码，对方可以以$role身份加入。7 天后过期。';
   }
@@ -1123,6 +1142,26 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get profilePhone => '手机号码';
+
+  @override
+  String get profilePhoneCodeTitle => '确认你的号码';
+
+  @override
+  String profilePhoneCodeBody(String phone) {
+    return '我们已通过短信向 $phone 发送了 6 位验证码。';
+  }
+
+  @override
+  String get profilePhoneSaved => '手机号已保存';
+
+  @override
+  String get profilePhoneRemoved => '手机号已移除';
+
+  @override
+  String get loadingCheckingCode => '正在核对验证码…';
+
+  @override
+  String get loadingRemovingPhone => '正在移除号码…';
 
   @override
   String get profileDocuments => '文件';
@@ -1399,6 +1438,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get commonBack => '返回';
 
   @override
+  String get commonSearch => '搜索';
+
+  @override
+  String get commonClose => '关闭';
+
+  @override
+  String get commonRemove => '移除';
+
+  @override
   String get illoActiveInvoices => '有效发票';
 
   @override
@@ -1423,6 +1471,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settingsAppearance => '外观';
+
+  @override
+  String get settingsCurrency => '货币';
 
   @override
   String get appearanceSystem => '跟随系统';
@@ -1604,6 +1655,17 @@ class AppLocalizationsZh extends AppLocalizations {
   String authTermsAgreement(String terms, String privacy) {
     return '我已阅读并同意$terms和$privacy。';
   }
+
+  @override
+  String get authTermsDialogTitle => '继续之前';
+
+  @override
+  String authTermsDialogBody(String terms, String privacy) {
+    return '这将创建一个新的 DocsBuddy 账户。请阅读并接受$terms和$privacy。';
+  }
+
+  @override
+  String get authTermsDialogAgree => '同意并继续';
 
   @override
   String catalogRoomSummary(String appliances) {

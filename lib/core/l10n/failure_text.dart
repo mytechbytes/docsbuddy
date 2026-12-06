@@ -13,6 +13,7 @@ String localizeFailure(AppLocalizations l10n, Object error) {
     FailureReason.nameRequired => l10n.errorNameRequired,
     FailureReason.amountInvalid => l10n.errorAmountInvalid,
     FailureReason.mediaAccessDenied => l10n.errorMediaAccessDenied,
+    FailureReason.fileTooLarge => l10n.errorFileTooLarge(failure.args[0] as String, failure.args[1] as int),
     FailureReason.roomNameRequired => l10n.errorRoomNameRequired,
     FailureReason.familyNameRequired => l10n.errorFamilyNameRequired,
     FailureReason.inviteCodeInvalid => l10n.errorInviteCodeInvalid,

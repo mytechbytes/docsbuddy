@@ -45,19 +45,19 @@ class FakeAuthRepository implements AuthRepository {
   }
 
   @override
-  Future<void> signInWithGoogle() async {
+  Future<void> signInWithGoogle({TermsCheck? terms}) async {
     await _delay();
     _setSignedIn(true);
   }
 
   @override
-  Future<void> signInWithApple() async {
+  Future<void> signInWithApple({TermsCheck? terms}) async {
     await _delay();
     _setSignedIn(true);
   }
 
   @override
-  Future<void> signInWithMicrosoft() async {
+  Future<void> signInWithMicrosoft({TermsCheck? terms}) async {
     await _delay();
     _setSignedIn(true);
   }

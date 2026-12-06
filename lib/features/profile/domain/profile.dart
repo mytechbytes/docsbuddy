@@ -33,8 +33,17 @@ String initialOf(String name) => name.trim().isEmpty ? '?' : name.trim()[0].toUp
 abstract interface class ProfileRepository {
   Future<Profile> get();
 
-  /// Blank [displayName] keeps the current one; blank [phone] clears it.
-  Future<Profile> update({String? displayName, String? phone});
+  /// Blank [displayName] keeps the current one.
+  Future<Profile> update({String? displayName});
+
+  /// Texts a 6-digit code to [phone] (E.164). The backend checks [currentPassword]; the number is not changed yet.
+  Future<void> requestPhoneCode({required String phone, required String currentPassword});
+
+  /// Gives the account the number the [code] was sent to, and returns the profile.
+  Future<Profile> confirmPhone({required String phone, required String code});
+
+  /// Takes the number off the account; the backend checks [currentPassword].
+  Future<Profile> removePhone({required String currentPassword});
   Future<Profile> setAvatar({required Uint8List bytes, required String fileName, required String mimeType});
 
   /// Stores the device timezone (used by server-side notification

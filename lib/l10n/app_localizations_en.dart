@@ -304,6 +304,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'DocsBuddy can’t use the camera or photos. Allow access in your phone’s Settings, then try again.';
 
   @override
+  String errorFileTooLarge(String name, int limit) {
+    return '“$name” is larger than $limit MB, which is the most DocsBuddy keeps. Choose a smaller file.';
+  }
+
+  @override
   String get errorRoomNameRequired => 'Please name the room.';
 
   @override
@@ -337,7 +342,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get errorPasswordRequirements =>
-      'Please meet the password requirements.';
+      'Use 8 to 128 characters, with an uppercase letter and a number.';
 
   @override
   String get errorPasswordMismatch => 'Passwords do not match.';
@@ -789,6 +794,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get catalogRenameRoom => 'Rename room';
 
   @override
+  String get catalogDeleteRoomTitle => 'Delete this room?';
+
+  @override
+  String catalogDeleteRoomMessage(String name) {
+    return '“$name” will be removed. Its things stay, with no room. This can’t be undone.';
+  }
+
+  @override
+  String get loadingDeletingRoom => 'Deleting room…';
+
+  @override
   String catalogSince(String date) {
     return 'since $date';
   }
@@ -1090,6 +1106,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get familyInviteTitle => 'Invite a member';
 
   @override
+  String get familyInviteAsTitle => 'Invite as';
+
+  @override
   String familyInviteBody(String role) {
     return 'Share this code. They can join as $role. Expires in 7 days.';
   }
@@ -1156,6 +1175,26 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get profilePhone => 'Phone number';
+
+  @override
+  String get profilePhoneCodeTitle => 'Confirm your number';
+
+  @override
+  String profilePhoneCodeBody(String phone) {
+    return 'We sent a 6-digit code by text message to $phone.';
+  }
+
+  @override
+  String get profilePhoneSaved => 'Mobile number saved';
+
+  @override
+  String get profilePhoneRemoved => 'Mobile number removed';
+
+  @override
+  String get loadingCheckingCode => 'Checking the code…';
+
+  @override
+  String get loadingRemovingPhone => 'Removing the number…';
 
   @override
   String get profileDocuments => 'Documents';
@@ -1444,6 +1483,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get commonBack => 'Back';
 
   @override
+  String get commonSearch => 'Search';
+
+  @override
+  String get commonClose => 'Close';
+
+  @override
+  String get commonRemove => 'Remove';
+
+  @override
   String get illoActiveInvoices => 'Active Invoices';
 
   @override
@@ -1468,6 +1516,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsAppearance => 'Appearance';
+
+  @override
+  String get settingsCurrency => 'Currency';
 
   @override
   String get appearanceSystem => 'System';
@@ -1650,6 +1701,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String authTermsAgreement(String terms, String privacy) {
     return 'I agree to the $terms and $privacy.';
   }
+
+  @override
+  String get authTermsDialogTitle => 'Before you continue';
+
+  @override
+  String authTermsDialogBody(String terms, String privacy) {
+    return 'This creates a new DocsBuddy account. Please read and accept the $terms and $privacy.';
+  }
+
+  @override
+  String get authTermsDialogAgree => 'Agree and continue';
 
   @override
   String catalogRoomSummary(String appliances) {

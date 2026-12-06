@@ -1,5 +1,25 @@
 # Changelog
 
+## 2.6.0 (43) — 2026-12-07
+
+**New**
+- Choose the role (Admin, Member or Viewer) when inviting someone to the family.
+- Delete a room from its screen; its things stay, with no room.
+- Change or remove your mobile number: the password, then a code texted to the new number.
+- Choose the currency prices are written in (Settings → Currency).
+- A new account made by signing in with Google, Apple or Microsoft from the Sign-in screen asks you to accept the Terms first.
+
+**Better**
+- The password rule (8 or more characters, an uppercase letter and a number) is checked on the phone at sign-up, in your language.
+- "Days left" are read again when the app comes back to the front and when the date changes.
+- Pictures over 10 MB and documents over 25 MB are refused before they load, with a message.
+- Screen readers: buttons and links are announced as such and have 44-point targets; icon buttons have names.
+- The search results are no longer kept for every word typed.
+
+**Engineering**
+- Analysis and tests run on every pull request and push to `develop` and `main`; the release build runs them before uploading.
+  All workflows use Flutter 3.47.5.
+
 ## 2.5.0 (42) — 2026-12-07
 
 The app now talks to `docsbuddy-server` instead of Supabase.

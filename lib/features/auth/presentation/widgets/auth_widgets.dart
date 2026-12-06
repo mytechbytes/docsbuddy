@@ -1,3 +1,4 @@
+import '../../../../core/widgets/text_link_button.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -255,9 +256,10 @@ class InlineLink extends StatelessWidget {
       crossAxisAlignment: WrapCrossAlignment.center,
       children: [
         Text(lead, textAlign: TextAlign.center, style: TextStyle(fontSize: 13, color: context.palette.textSecondary)),
-        GestureDetector(
+        TextLinkButton(
+          label: action,
           onTap: onTap,
-          child: Text(action, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: context.palette.accent)),
+          style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: context.palette.accent),
         ),
       ],
     );

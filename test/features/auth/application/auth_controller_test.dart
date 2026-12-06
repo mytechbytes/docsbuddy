@@ -36,9 +36,9 @@ void main() {
   });
 
   test('Microsoft sign-in goes through the repository', () async {
-    when(() => auth.signInWithMicrosoft()).thenAnswer((_) async {});
+    when(() => auth.signInWithMicrosoft(terms: any(named: 'terms'))).thenAnswer((_) async {});
     expect(await controller().microsoft(), isTrue);
-    verify(() => auth.signInWithMicrosoft()).called(1);
+    verify(() => auth.signInWithMicrosoft(terms: any(named: 'terms'))).called(1);
   });
 
   test('failures land in state as AppFailure and report false', () async {

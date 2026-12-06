@@ -1,6 +1,6 @@
 # Known issues, limits and what is not done
 
-State at version 2.5.0 (42), 2026-12-07. The 37 defects of the 2026-11-27 pass are fixed (see
+State at version 2.6.0 (43), 2026-12-07. The 37 defects of the 2026-11-27 pass are fixed (see
 [e2e-findings.md](e2e-findings.md)); what follows is what remains. Server-side items are in the server repository's
 `docs/MOBILE_API.md` ("Not done" and "How the rest would be done").
 
@@ -8,14 +8,11 @@ State at version 2.5.0 (42), 2026-12-07. The 37 defects of the 2026-11-27 pass a
 
 | Item | Notes |
 |---|---|
-| Change the phone number in the app | The server has the calls (code by SMS plus password). The number is only used for WhatsApp reminders, which do not exist yet, so the value is low |
 | Connect or disconnect sign-in providers | The web portal has it. Linking from the app needs one new server route that runs the web's link journey in the system browser |
 | Confirm the email address inside the app | The link in the email opens the web portal. A six-digit code, as in the reset email, is the simpler way |
 | WhatsApp reminders | The server has no WhatsApp sender; the switch stays off |
 | Start or join another family while already in one | The family switcher lists families, and create and join exist only on the empty state |
-| Terms for a new account made by a sign-in from the Sign-in screen | The Sign-up screen requires the tick; a new person arriving by Google or Microsoft from the Sign-in screen is registered with the terms accepted for them |
 | A first password for an account that only uses Google or Microsoft | The change-password screen always asks for a current password. How the server treats an account with none has not been checked |
-| The server's password rule on the client | The app checks length and shows a strength meter; the server requires an uppercase letter and a digit and its message arrives in English |
 
 ## Not verified
 
@@ -37,19 +34,18 @@ State at version 2.5.0 (42), 2026-12-07. The 37 defects of the 2026-11-27 pass a
 - Viewer restrictions hide controls in the app; the server is what enforces them.
 - Push, email reminders, Apple and Microsoft sign-in are off in a build until their `FEATURE_…` flag is set (see
   [feature-flags.md](feature-flags.md)); push also needs the Firebase key on the server.
-- The proof-of-password dialog does not dispose its text controllers (no crash).
 - Some edited files are not indented as `dart format` would write them; the formatter was not run so as not to rewrite whole files.
 - The design records and architecture HTML from the Supabase era carry a note rather than a rewrite.
 - A phone that is offline shows the load error with Retry; there is no offline cache.
 
 ## Backlog from the end-to-end pass (not addressed)
 
-- **Engineering:** run `analyze` and `test` on every pull request (the workflows are manual), `release-aab.yml` uploads without
-  tests, the iOS job pins a different Flutter version from the others, iOS has no `GoogleService-Info.plist` (no crash
-  reporting or push there), contract tests against a live `docsbuddy-server`, take "today" from `clockProvider`.
-- **Accessibility:** "Forgot password?", "Skip", "Sign up" and "+ Add" are bare `GestureDetector`s (small targets, no button
-  semantics); the terms checkbox needs a label and a larger target; icon-only buttons need tooltips.
-- **Performance:** search providers are kept for every query typed; file picks load the whole file with no size limit.
-- **Product:** completion history, an offline cache for assets and documents, refresh "days left" when the app resumes or the
-  date changes, currency fixed to ₹, delete a room, choose the role when inviting (the app always invites as Member), one
-  password rule everywhere.
+- **Engineering:** iOS has no `GoogleService-Info.plist` (no crash reporting or push there), contract tests against a live
+  `docsbuddy-server`, take "today" from `clockProvider`.
+- **Product:** completion history, an offline cache for assets and documents.
+- **Currency** is a way of writing prices (a device setting): nothing is converted, and the server keeps only the number, so
+  a family that shares prices in different currencies would see the same number with different symbols.
+- **Phone number:** the confirmation texts go through the server's SMS provider (`SMS_PROVIDER`); without one, the code is
+  never sent. Not tried with a real provider.
+- **Uploads:** pictures over 10 MB and documents over 25 MB are refused on the phone with a message; the server's own limits
+  are the final word.

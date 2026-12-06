@@ -60,9 +60,10 @@ final assetImageUrlProvider = FutureProvider.family<String?, String>((ref, image
 
 // ── Derived read models ──
 
-/// Search results across assets and services (empty query → nothing).
+/// Search results across assets and services (empty query → nothing). Dropped when the query is, so a query typed and
+/// changed is not kept.
 final catalogSearchProvider =
-    Provider.family<({List<Asset> assets, List<Reminder> reminders}), String>((ref, query) {
+    Provider.autoDispose.family<({List<Asset> assets, List<Reminder> reminders}), String>((ref, query) {
   if (query.trim().isEmpty) return (assets: const <Asset>[], reminders: const <Reminder>[]);
   final assets = ref.watch(assetsProvider).value ?? const <Asset>[];
   final reminders = ref.watch(upcomingRemindersProvider).value ?? const <Reminder>[];
@@ -72,16 +73,15 @@ final catalogSearchProvider =
   );
 });
 
-/// The Assets tab list filtered by its search box.
-final filteredAssetsProvider = FutureProvider.family<List<Asset>, String>((ref, query) async {
-  final assets = await ref.watch(assetsProvider.future);
-  return assets.where((a) => assetMatches(a, query)).toList();
+/// The Assets tab list filtered by its search box. Worked out from the list already loaded, so that typing changes
+/// the rows at once: a provider of its own for each query would show the loader on every keystroke.
+final filteredAssetsProvider = Provider.autoDispose.family<AsyncValue<List<Asset>>, String>((ref, query) {
+  return ref.watch(assetsProvider).whenData((assets) => assets.where((a) => assetMatches(a, query)).toList());
 });
 
-/// Appliance-picker types filtered by its search box.
-final filteredCategoriesProvider = FutureProvider.family<List<AssetCategory>, String>((ref, query) async {
-  final categories = await ref.watch(categoriesProvider.future);
-  return categories.where((c) => categoryMatches(c, query)).toList();
+/// Appliance-picker types filtered by its search box (worked out from the loaded types, as above).
+final filteredCategoriesProvider = Provider.autoDispose.family<AsyncValue<List<AssetCategory>>, String>((ref, query) {
+  return ref.watch(categoriesProvider).whenData((categories) => categories.where((c) => categoryMatches(c, query)).toList());
 });
 
 /// An asset's services, most urgent first, plus the soonest one.

@@ -100,7 +100,7 @@ class ServiceDetailSheet extends ConsumerWidget {
             if (reminder.policyNo != null)
               _DetailRow(icon: Icons.tag, label: context.l10n.catalogPolicyContract, value: reminder.policyNo!),
             if (reminder.cost != null)
-              _DetailRow(icon: Icons.currency_rupee, label: context.l10n.catalogCost, value: context.formatMoney(reminder.cost!)),
+              _DetailRow(icon: Icons.payments_outlined, label: context.l10n.catalogCost, value: context.formatMoney(reminder.cost!)),
             if (reminder.notes != null)
               _DetailRow(icon: Icons.sticky_note_2_outlined, label: context.l10n.catalogNotes, value: reminder.notes!),
             if (docs.isNotEmpty) ...[
@@ -127,6 +127,7 @@ class ServiceDetailSheet extends ConsumerWidget {
                   style: FilledButton.styleFrom(backgroundColor: AppColors.green),
                 );
                 final delete = IconButton(
+                  tooltip: context.l10n.commonDelete,
                   onPressed: () => Navigator.of(context).pop(ServiceAction.delete),
                   icon: Icon(Icons.delete_outline, color: context.palette.danger),
                   style: IconButton.styleFrom(side: BorderSide(color: context.palette.border)),

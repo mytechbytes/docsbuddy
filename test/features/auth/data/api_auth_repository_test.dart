@@ -136,6 +136,39 @@ void main() {
     expect(auth.isSignedIn, isTrue);
   });
 
+  Uri registrationRequired(Uri s) =>
+      Uri.parse('in.example.app://login-callback?status=registration_required&flow=flow-9&state=${s.queryParameters['state']}');
+
+  test('a new account from a provider is made only after the person accepts the Terms', () async {
+    final asked = <String>[];
+    final api = apiWith((r) {
+      asked.add('${r.method} ${r.path}');
+      if (r.path.endsWith('/registration') && r.method == 'GET') return json({'firstName': 'Asha', 'lastName': 'Rao', 'email': 'a@b.co'});
+      expect(r.path, '/api/v1/app/auth/registration');
+      expect((r.body as Map)['acceptTerms'], true);
+      expect((r.body as Map)['flow'], 'flow-9');
+      return json(signedIn());
+    });
+    final auth = repo(api, browser: FakeBrowser(registrationRequired));
+    var questions = 0;
+    await auth.signInWithGoogle(terms: () async {
+      questions++;
+      return true;
+    });
+    expect(questions, 1);
+    expect(auth.isSignedIn, isTrue);
+  });
+
+  test('a new account from a provider is not made when the Terms are declined, or not asked', () async {
+    final api = apiWith((r) => throw StateError('nothing should be sent before the person agrees'));
+    for (final terms in <Future<bool> Function()?>[() async => false, null]) {
+      final auth = repo(api, browser: FakeBrowser(registrationRequired));
+      await expectLater(auth.signInWithGoogle(terms: terms),
+          throwsA(isA<AuthFailure>().having((f) => f.reason, 'reason', FailureReason.termsRequired)));
+      expect(auth.isSignedIn, isFalse);
+    }
+  });
+
   test('refuses a browser that comes back with another state, or with an error', () async {
     final api = apiWith((r) => throw StateError('nothing should be asked of the server'));
     await expectLater(repo(api, browser: FakeBrowser((s) => Uri.parse('in.example.app://login-callback?code=x&state=other'))).signInWithGoogle(),

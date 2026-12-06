@@ -1,3 +1,4 @@
+import '../../../core/widgets/text_link_button.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -67,9 +68,10 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
                 children: [
                   const DbLogo(),
                   if (_index < _slideCount - 1)
-                    GestureDetector(
+                    TextLinkButton(
+                      label: context.l10n.commonSkip,
                       onTap: () => _finish(AppRoutes.signIn),
-                      child: Text(context.l10n.commonSkip, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: context.palette.textMuted)),
+                      style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: context.palette.textMuted),
                     )
                   else
                     const SizedBox(width: 28),
@@ -236,9 +238,10 @@ class _SignInFooter extends StatelessWidget {
       crossAxisAlignment: WrapCrossAlignment.center,
       children: [
         Text(context.l10n.onboardingAlreadyWithUs, style: TextStyle(fontSize: 13, color: context.palette.textSecondary)),
-        GestureDetector(
+        TextLinkButton(
+          label: context.l10n.commonSignIn,
           onTap: onTap,
-          child: Text(context.l10n.commonSignIn, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: context.palette.accent)),
+          style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: context.palette.accent),
         ),
       ],
     );

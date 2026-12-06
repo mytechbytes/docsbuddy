@@ -248,6 +248,7 @@ class _AddRoomComposer extends StatelessWidget {
             ),
           ),
           IconButton(
+            tooltip: context.l10n.commonAdd,
             onPressed: onSubmit,
             icon: Icon(Icons.add_circle_outline, color: context.palette.textSecondary),
           ),

@@ -4,6 +4,7 @@ import 'package:docsbuddy/features/reminders/domain/reminder_filters.dart';
 import 'package:docsbuddy/routing/app_routes.dart';
 import 'package:flutter/material.dart';
 
+import '../support/backends.dart';
 import '../support/harness.dart';
 
 /// Reminder-list rows are identified by their asset name.
@@ -67,6 +68,24 @@ void browseFlows() {
       await ui.tapText('$_phone — AppleCare');
       expect(ui.location, AppRoutes.assetPattern);
     });
+
+    final counting = CountingCatalog();
+    appTest('the lists are read again when the app comes back to the front', (tester, app) async {
+      await app.launchSignedIn(tester);
+      final before = counting.reads;
+      for (final state in [
+        AppLifecycleState.inactive,
+        AppLifecycleState.hidden,
+        AppLifecycleState.paused,
+        AppLifecycleState.hidden,
+        AppLifecycleState.inactive,
+        AppLifecycleState.resumed,
+      ]) {
+        tester.binding.handleAppLifecycleStateChanged(state);
+      }
+      await tester.pump(const Duration(seconds: 1));
+      expect(counting.reads, greaterThan(before), reason: 'a phone left open overnight would still say "3 days left"');
+    }, create: () => E2EApp(catalog: counting));
 
     appTest('tapping a reminder notification opens its asset', (tester, app) async {
       final ui = await app.launchSignedIn(tester);
@@ -166,6 +185,32 @@ void browseFlows() {
       rooms = await app.query(tester, app.catalog.locations);
       expect(rooms.map((r) => r.name).toList(), isNot(before));
       expect(rooms.map((r) => r.name), unorderedEquals(before));
+    });
+
+    appTest('delete a room: cancel first, then its things stay with no room', (tester, app) async {
+      final ui = await app.launchSignedIn(tester);
+      final l = ui.l;
+      final before = await app.query(tester, app.catalog.assets);
+      final room = before.firstWhere((a) => a.locationName != null);
+      final inRoom = before.where((a) => a.locationName == room.locationName).map((a) => a.name).toList();
+      await ui.tab(AppTab.rooms);
+      await ui.tapText(room.locationName!);
+
+      await ui.tap(find.byTooltip(l.commonDelete));
+      await ui.tapText(l.commonCancel);
+      expect(ui.location, AppRoutes.roomPattern);
+
+      await ui.tap(find.byTooltip(l.commonDelete));
+      expect(find.text(l.catalogDeleteRoomTitle), findsOneWidget);
+      await ui.tapText(l.commonDelete);
+      expect(ui.location, isNot(AppRoutes.roomPattern));
+
+      final rooms = await app.query(tester, app.catalog.locations);
+      expect(rooms.map((r) => r.name), isNot(contains(room.locationName)));
+      final after = await app.query(tester, app.catalog.assets);
+      for (final name in inRoom) {
+        expect(after.singleWhere((a) => a.name == name).locationName, isNull);
+      }
     });
   });
 }

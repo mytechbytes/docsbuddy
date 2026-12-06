@@ -101,8 +101,8 @@ class DashboardTab extends ConsumerWidget {
         titleSpacing: 20,
         title: const Align(alignment: AlignmentDirectional.centerStart, child: DbLogo(size: 20)),
         actions: [
-          AppBarIconButton(Icons.search, onTap: () => context.push(AppRoutes.search)),
-          AppBarIconButton(Icons.notifications_none, dot: overdue, onTap: () => context.push(AppRoutes.notifications)),
+          AppBarIconButton(Icons.search, tooltip: context.l10n.commonSearch, onTap: () => context.push(AppRoutes.search)),
+          AppBarIconButton(Icons.notifications_none, tooltip: context.l10n.commonNotifications, dot: overdue, onTap: () => context.push(AppRoutes.notifications)),
           const Padding(padding: EdgeInsetsDirectional.only(start: 8), child: ProfileAvatarButton()),
           const SizedBox(width: 16),
         ],

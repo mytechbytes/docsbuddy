@@ -11,8 +11,27 @@ import 'picked_media.dart';
 
 export 'picked_media.dart';
 
-Future<PickedMedia?> _fromXFile(XFile? f) async =>
-    f == null ? null : PickedMedia(name: f.name, bytes: await f.readAsBytes());
+/// The most the app uploads: pictures 10 MB, documents 25 MB (the server's own limits are the final word).
+const maxImageMb = 10;
+const maxDocumentMb = 25;
+
+/// Throws [FileTooLargeFailure] before the file is read into memory.
+void _checkSize(String name, int bytes, int limitMb) {
+  if (bytes > limitMb * 1024 * 1024) throw FileTooLargeFailure(name, limitMb);
+}
+
+Future<PickedMedia?> _fromXFile(XFile? f, int limitMb) async {
+  if (f == null) return null;
+  _checkSize(f.name, await f.length(), limitMb);
+  return PickedMedia(name: f.name, bytes: await f.readAsBytes());
+}
+
+/// A file from the browser, read from its path once its size is known (nothing is loaded for one too large).
+Future<PickedMedia?> _fromPlatformFile(PlatformFile f, int limitMb) async {
+  _checkSize(f.name, f.size, limitMb);
+  final bytes = f.bytes ?? (f.path == null ? null : await XFile(f.path!).readAsBytes());
+  return bytes == null ? null : PickedMedia(name: f.name, bytes: bytes);
+}
 
 /// Picks ONE image: camera capture, gallery, or the file browser.
 /// Used everywhere a photo is set (asset/room photos, avatar).
@@ -27,13 +46,13 @@ Future<PickedMedia?> pickImage(BuildContext context) async {
   return _explainDenial(context, null, () async {
     switch (source) {
       case 'camera':
-        return _fromXFile(await ImagePicker().pickImage(source: ImageSource.camera, imageQuality: 88));
+        return _fromXFile(await ImagePicker().pickImage(source: ImageSource.camera, imageQuality: 88), maxImageMb);
       case 'gallery':
-        return _fromXFile(await ImagePicker().pickImage(source: ImageSource.gallery, imageQuality: 92));
+        return _fromXFile(await ImagePicker().pickImage(source: ImageSource.gallery, imageQuality: 92), maxImageMb);
       case 'files':
-        final res = await FilePicker.platform.pickFiles(type: FileType.image, withData: true);
+        final res = await FilePicker.platform.pickFiles(type: FileType.image);
         final f = res?.files.firstOrNull;
-        return f?.bytes == null ? null : PickedMedia(name: f!.name, bytes: f.bytes!);
+        return f == null ? null : _fromPlatformFile(f, maxImageMb);
     }
     return null;
   });
@@ -44,6 +63,9 @@ Future<PickedMedia?> pickImage(BuildContext context) async {
 Future<T> _explainDenial<T>(BuildContext context, T fallback, Future<T> Function() pick) async {
   try {
     return await pick();
+  } on FileTooLargeFailure catch (e) {
+    if (context.mounted) context.showFailure(e);
+    return fallback;
   } on PlatformException catch (e) {
     const denied = {'camera_access_denied', 'photo_access_denied', 'camera_access_restricted', 'photo_access_restricted'};
     if (!denied.contains(e.code) || !context.mounted) rethrow;
@@ -65,17 +87,23 @@ Future<List<PickedMedia>> pickDocuments(BuildContext context) async {
   return _explainDenial(context, const <PickedMedia>[], () async {
     switch (source) {
       case 'camera':
-        final shot = await _fromXFile(await ImagePicker().pickImage(source: ImageSource.camera, imageQuality: 88));
+        final shot = await _fromXFile(await ImagePicker().pickImage(source: ImageSource.camera, imageQuality: 88), maxDocumentMb);
         return [?shot];
       case 'gallery':
         final picked = await ImagePicker().pickMultiImage(imageQuality: 92);
-        return [for (final f in picked) PickedMedia(name: f.name, bytes: await f.readAsBytes())];
+        final files = <PickedMedia>[];
+        for (final f in picked) {
+          files.add((await _fromXFile(f, maxDocumentMb))!);
+        }
+        return files;
       case 'files':
-        final res = await FilePicker.platform.pickFiles(withData: true, allowMultiple: true);
-        return [
-          for (final f in res?.files ?? const <PlatformFile>[])
-            if (f.bytes != null) PickedMedia(name: f.name, bytes: f.bytes!),
-        ];
+        final res = await FilePicker.platform.pickFiles(allowMultiple: true);
+        final files = <PickedMedia>[];
+        for (final f in res?.files ?? const <PlatformFile>[]) {
+          final one = await _fromPlatformFile(f, maxDocumentMb);
+          if (one != null) files.add(one);
+        }
+        return files;
     }
     return const <PickedMedia>[];
   });

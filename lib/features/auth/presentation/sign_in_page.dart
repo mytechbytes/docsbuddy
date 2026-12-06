@@ -1,3 +1,4 @@
+import '../../../core/widgets/text_link_button.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -7,6 +8,7 @@ import '../../../core/widgets/app_text_field.dart';
 import '../../../core/widgets/buttons.dart';
 import '../application/auth_controller.dart';
 import 'widgets/auth_widgets.dart';
+import 'widgets/terms_dialog.dart';
 import '../../../routing/app_routes.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/app_theme.dart';
@@ -29,6 +31,9 @@ class _SignInPageState extends ConsumerState<SignInPage> {
     super.dispose();
   }
 
+  /// A provider's first sign-in makes an account, which is consent to the Terms: ask (the dialog opens above the loader).
+  Future<bool> _askTerms() async => mounted && await askTerms(context);
+
   Future<void> _submit() async {
     final ok = await withLoader(
       context,
@@ -42,7 +47,7 @@ class _SignInPageState extends ConsumerState<SignInPage> {
     final ok = await withLoader(
       context,
       context.l10n.loadingOpeningGoogle,
-      () => ref.read(authControllerProvider.notifier).google(),
+      () => ref.read(authControllerProvider.notifier).google(terms: _askTerms),
     );
     if (ok && mounted) context.go(AppRoutes.dashboard);
   }
@@ -51,7 +56,7 @@ class _SignInPageState extends ConsumerState<SignInPage> {
     final ok = await withLoader(
       context,
       context.l10n.loadingOpeningApple,
-      () => ref.read(authControllerProvider.notifier).apple(),
+      () => ref.read(authControllerProvider.notifier).apple(terms: _askTerms),
     );
     if (ok && mounted) context.go(AppRoutes.dashboard);
   }
@@ -60,7 +65,7 @@ class _SignInPageState extends ConsumerState<SignInPage> {
     final ok = await withLoader(
       context,
       context.l10n.loadingOpeningMicrosoft,
-      () => ref.read(authControllerProvider.notifier).microsoft(),
+      () => ref.read(authControllerProvider.notifier).microsoft(terms: _askTerms),
     );
     if (ok && mounted) context.go(AppRoutes.dashboard);
   }
@@ -82,9 +87,10 @@ class _SignInPageState extends ConsumerState<SignInPage> {
         const SizedBox(height: 8),
         Align(
           alignment: AlignmentDirectional.centerEnd,
-          child: GestureDetector(
+          child: TextLinkButton(
+            label: context.l10n.commonForgotPassword,
             onTap: () => context.push(AppRoutes.forgotPassword),
-            child: Text(context.l10n.commonForgotPassword, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: context.palette.accent)),
+            style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: context.palette.accent),
           ),
         ),
         const SizedBox(height: 16),

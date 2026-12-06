@@ -664,6 +664,12 @@ abstract class AppLocalizations {
   /// **'DocsBuddy can’t use the camera or photos. Allow access in your phone’s Settings, then try again.'**
   String get errorMediaAccessDenied;
 
+  /// No description provided for @errorFileTooLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'“{name}” is larger than {limit} MB, which is the most DocsBuddy keeps. Choose a smaller file.'**
+  String errorFileTooLarge(String name, int limit);
+
   /// No description provided for @errorRoomNameRequired.
   ///
   /// In en, this message translates to:
@@ -727,7 +733,7 @@ abstract class AppLocalizations {
   /// No description provided for @errorPasswordRequirements.
   ///
   /// In en, this message translates to:
-  /// **'Please meet the password requirements.'**
+  /// **'Use 8 to 128 characters, with an uppercase letter and a number.'**
   String get errorPasswordRequirements;
 
   /// No description provided for @errorPasswordMismatch.
@@ -1486,6 +1492,24 @@ abstract class AppLocalizations {
   /// **'Rename room'**
   String get catalogRenameRoom;
 
+  /// No description provided for @catalogDeleteRoomTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this room?'**
+  String get catalogDeleteRoomTitle;
+
+  /// No description provided for @catalogDeleteRoomMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'“{name}” will be removed. Its things stay, with no room. This can’t be undone.'**
+  String catalogDeleteRoomMessage(String name);
+
+  /// No description provided for @loadingDeletingRoom.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleting room…'**
+  String get loadingDeletingRoom;
+
   /// No description provided for @catalogSince.
   ///
   /// In en, this message translates to:
@@ -2038,6 +2062,12 @@ abstract class AppLocalizations {
   /// **'Invite a member'**
   String get familyInviteTitle;
 
+  /// No description provided for @familyInviteAsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Invite as'**
+  String get familyInviteAsTitle;
+
   /// No description provided for @familyInviteBody.
   ///
   /// In en, this message translates to:
@@ -2151,6 +2181,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Phone number'**
   String get profilePhone;
+
+  /// No description provided for @profilePhoneCodeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm your number'**
+  String get profilePhoneCodeTitle;
+
+  /// No description provided for @profilePhoneCodeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'We sent a 6-digit code by text message to {phone}.'**
+  String profilePhoneCodeBody(String phone);
+
+  /// No description provided for @profilePhoneSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Mobile number saved'**
+  String get profilePhoneSaved;
+
+  /// No description provided for @profilePhoneRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Mobile number removed'**
+  String get profilePhoneRemoved;
+
+  /// No description provided for @loadingCheckingCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking the code…'**
+  String get loadingCheckingCode;
+
+  /// No description provided for @loadingRemovingPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Removing the number…'**
+  String get loadingRemovingPhone;
 
   /// No description provided for @profileDocuments.
   ///
@@ -2644,6 +2710,24 @@ abstract class AppLocalizations {
   /// **'Back'**
   String get commonBack;
 
+  /// No description provided for @commonSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Search'**
+  String get commonSearch;
+
+  /// No description provided for @commonClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get commonClose;
+
+  /// No description provided for @commonRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get commonRemove;
+
   /// No description provided for @illoActiveInvoices.
   ///
   /// In en, this message translates to:
@@ -2691,6 +2775,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Appearance'**
   String get settingsAppearance;
+
+  /// No description provided for @settingsCurrency.
+  ///
+  /// In en, this message translates to:
+  /// **'Currency'**
+  String get settingsCurrency;
 
   /// No description provided for @appearanceSystem.
   ///
@@ -3045,6 +3135,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'I agree to the {terms} and {privacy}.'**
   String authTermsAgreement(String terms, String privacy);
+
+  /// No description provided for @authTermsDialogTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Before you continue'**
+  String get authTermsDialogTitle;
+
+  /// No description provided for @authTermsDialogBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This creates a new DocsBuddy account. Please read and accept the {terms} and {privacy}.'**
+  String authTermsDialogBody(String terms, String privacy);
+
+  /// No description provided for @authTermsDialogAgree.
+  ///
+  /// In en, this message translates to:
+  /// **'Agree and continue'**
+  String get authTermsDialogAgree;
 
   /// No description provided for @catalogRoomSummary.
   ///

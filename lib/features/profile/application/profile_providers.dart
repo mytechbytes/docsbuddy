@@ -28,11 +28,26 @@ class ProfileController extends AsyncNotifier<Profile> {
     return profile;
   }
 
-  /// [phone] is the raw field text: blank clears it, otherwise it must be a
-  /// valid international number.
+  /// Saves the name. [phone] is the raw field text, checked here so a typo is told before anything is saved (blank, or
+  /// a valid international number); the number itself changes only through [requestPhoneCode] and [confirmPhone].
   Future<void> updateInfo({required String displayName, required String phone}) async {
+    validatePhoneInput(phone);
+    state = AsyncData(await _repo.update(displayName: displayName));
+  }
+
+  /// Texts a code to [phone] (raw field text, validated) after the backend checks the [password].
+  Future<String> requestPhoneCode(String phone, String password) async {
     final normalized = validatePhoneInput(phone);
-    state = AsyncData(await _repo.update(displayName: displayName, phone: normalized));
+    await _repo.requestPhoneCode(phone: normalized, currentPassword: password);
+    return normalized;
+  }
+
+  Future<void> confirmPhone(String phone, String code) async {
+    state = AsyncData(await _repo.confirmPhone(phone: phone, code: code));
+  }
+
+  Future<void> removePhone(String password) async {
+    state = AsyncData(await _repo.removePhone(currentPassword: password));
   }
 
   /// Deletes the account (the backend checks the password), then ends this phone's session.

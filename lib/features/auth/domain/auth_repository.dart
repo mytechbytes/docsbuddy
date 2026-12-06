@@ -2,6 +2,10 @@ import '../../../core/error/app_failure.dart';
 
 /// Backend-agnostic authentication contract. Every method throws an
 /// `AppFailure` (usually `AuthFailure`, whose message is user-safe).
+/// Asked when a provider's sign-in turns out to make a NEW account: true when the person accepts the Terms. Without
+/// one (or when it answers false) the account is not made.
+typedef TermsCheck = Future<bool> Function();
+
 abstract interface class AuthRepository {
   /// Emits `true` when a session exists, `false` when signed out.
   Stream<bool> authStateChanges();
@@ -16,12 +20,12 @@ abstract interface class AuthRepository {
 
   Future<void> signUp({required String name, required String email, required String password});
 
-  Future<void> signInWithGoogle();
+  Future<void> signInWithGoogle({TermsCheck? terms});
 
-  Future<void> signInWithApple();
+  Future<void> signInWithApple({TermsCheck? terms});
 
   /// Microsoft work, school or personal account.
-  Future<void> signInWithMicrosoft();
+  Future<void> signInWithMicrosoft({TermsCheck? terms});
 
   /// Sends a 6-digit recovery code to [email].
   Future<void> sendPasswordResetCode(String email);

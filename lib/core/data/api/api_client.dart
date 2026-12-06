@@ -159,7 +159,7 @@ class ApiClient {
 
   Future<dynamic> patch(String path, {Object? body}) => _send('PATCH', path, body: body ?? const {});
 
-  Future<dynamic> delete(String path, {Map<String, String?>? query}) => _send('DELETE', path, query: query);
+  Future<dynamic> delete(String path, {Map<String, String?>? query, Object? body}) => _send('DELETE', path, query: query, body: body);
 
   /// Sends a file, with any further fields, as a form.
   Future<dynamic> upload(

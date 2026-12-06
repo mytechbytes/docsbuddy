@@ -45,7 +45,7 @@ class _AppliancePickerPageState extends ConsumerState<AppliancePickerPage> {
         iconTheme: IconThemeData(color: context.palette.text),
         title: Text(context.l10n.catalogSelectYourAppliance, style: TextStyle(fontWeight: FontWeight.w800, color: context.palette.text)),
         actions: [
-          IconButton(icon: Icon(Icons.close, color: context.palette.text), onPressed: () => context.pop()),
+          IconButton(tooltip: context.l10n.commonClose, icon: Icon(Icons.close, color: context.palette.text), onPressed: () => context.pop()),
         ],
       ),
       body: Column(

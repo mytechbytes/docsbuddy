@@ -82,6 +82,9 @@ class UnreachableCatalog implements CatalogRepository {
   Future<void> updateLocation(String id, {String? name}) => _unreachable(outage);
 
   @override
+  Future<void> deleteLocation(String id) => _unreachable(outage);
+
+  @override
   Future<void> reorderLocations(List<String> orderedIds) => _unreachable(outage);
 
   @override
@@ -190,7 +193,16 @@ class UnreachableProfile implements ProfileRepository {
   Future<Profile> get() => _unreachable(outage);
 
   @override
-  Future<Profile> update({String? displayName, String? phone}) => _unreachable(outage);
+  Future<Profile> update({String? displayName}) => _unreachable(outage);
+
+  @override
+  Future<void> requestPhoneCode({required String phone, required String currentPassword}) => _unreachable(outage);
+
+  @override
+  Future<Profile> confirmPhone({required String phone, required String code}) => _unreachable(outage);
+
+  @override
+  Future<Profile> removePhone({required String currentPassword}) => _unreachable(outage);
 
   @override
   Future<Profile> setAvatar({required Uint8List bytes, required String fileName, required String mimeType}) =>

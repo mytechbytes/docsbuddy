@@ -1,10 +1,15 @@
 import '../../../core/error/app_failure.dart';
 
+/// The server's rule for a password, which the app enforces before asking: 8 to 128 characters with an uppercase letter
+/// and a digit.
+const minPasswordLength = 8;
+const maxPasswordLength = 128;
+
 /// Which password requirements [password] meets (reset/sign-up checklists).
 typedef PasswordChecks = ({bool length, bool upper, bool number, bool special});
 
 PasswordChecks checkPassword(String password) => (
-      length: password.length >= 8,
+      length: password.length >= minPasswordLength && password.length <= maxPasswordLength,
       upper: RegExp(r'[A-Z]').hasMatch(password),
       number: RegExp(r'[0-9]').hasMatch(password),
       special: RegExp(r'[!@#$%^&*(),.?":{}|<>]').hasMatch(password),
@@ -59,8 +64,16 @@ void validateResetPassword(String password, String confirmation) {
   if (password != confirmation) throw const ValidationFailure('Passwords do not match.', reason: FailureReason.passwordMismatch);
 }
 
+/// Throws [ValidationFailure] unless [password] has 8 to 128 characters with an uppercase letter and a digit.
+void validatePasswordRule(String password) {
+  final c = checkPassword(password);
+  if (!(c.length && c.upper && c.number)) {
+    throw const ValidationFailure('Use 8 to 128 characters, with an uppercase letter and a number.', reason: FailureReason.passwordRequirements);
+  }
+}
+
 /// Throws [ValidationFailure] unless the change-password inputs are usable.
 void validateNewPassword(String password, String confirmation) {
-  if (password.length < 8) throw const ValidationFailure('New password must be at least 8 characters.', reason: FailureReason.newPasswordTooShort);
+  validatePasswordRule(password);
   if (password != confirmation) throw const ValidationFailure('Passwords don\'t match.', reason: FailureReason.passwordMismatch);
 }

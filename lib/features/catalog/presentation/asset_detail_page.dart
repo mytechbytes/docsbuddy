@@ -43,6 +43,7 @@ class AssetDetailPage extends ConsumerWidget {
         title: const DbLogo(size: 18),
         actions: [
           IconButton(
+            tooltip: context.l10n.commonNotifications,
             onPressed: () => context.push(AppRoutes.notifications),
             icon: Icon(Icons.notifications_none, color: context.palette.textSecondary, size: 22),
           ),

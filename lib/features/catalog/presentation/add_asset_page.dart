@@ -426,6 +426,7 @@ class _AddAssetPageState extends ConsumerState<AddAssetPage> {
             const SizedBox(width: 10),
             Expanded(child: AppTextField(label: '', controller: _extraProps[i].$2, hint: context.l10n.catalogValueHint)),
             IconButton(
+              tooltip: context.l10n.commonRemove,
               icon: Icon(Icons.remove_circle_outline, size: 20, color: context.palette.textMuted),
               onPressed: () => setState(() {
                 final (k, v) = _extraProps.removeAt(i);

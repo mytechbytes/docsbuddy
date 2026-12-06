@@ -21,11 +21,34 @@ class FakeProfileRepository implements ProfileRepository {
   }
 
   @override
-  Future<Profile> update({String? displayName, String? phone}) async {
+  Future<Profile> update({String? displayName}) async {
     return _profile = _profile.copyWith(
       displayName: displayName?.trim().isNotEmpty == true ? displayName!.trim() : _profile.displayName,
-      phone: phone == null ? _profile.phone : (phone.trim().isEmpty ? null : phone.trim()),
     );
+  }
+
+  static const _wrongPassword = AuthFailure('Password is incorrect.', reason: FailureReason.currentPasswordIncorrect);
+
+  /// The code every number is "sent" in this build.
+  static const phoneCode = '123456';
+
+  @override
+  Future<void> requestPhoneCode({required String phone, required String currentPassword}) async {
+    if (currentPassword.isEmpty) throw _wrongPassword;
+  }
+
+  @override
+  Future<Profile> confirmPhone({required String phone, required String code}) async {
+    if (code.trim() != phoneCode) {
+      throw const AuthFailure('That code is not right.', reason: FailureReason.codeInvalid);
+    }
+    return _profile = _profile.copyWith(phone: phone);
+  }
+
+  @override
+  Future<Profile> removePhone({required String currentPassword}) async {
+    if (currentPassword.isEmpty) throw _wrongPassword;
+    return _profile = _profile.copyWith(phone: null);
   }
 
   @override

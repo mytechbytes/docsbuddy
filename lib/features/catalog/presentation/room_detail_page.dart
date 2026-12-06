@@ -1,4 +1,5 @@
 import '../../family/application/family_controller.dart';
+import '../../../core/widgets/confirm_dialog.dart';
 import '../../../core/widgets/error_view.dart';
 import '../../../core/widgets/text_prompt.dart';
 import 'package:flutter/material.dart';
@@ -86,9 +87,16 @@ class RoomDetailPage extends ConsumerWidget {
                         style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: context.palette.text)),
                   ),
                   IconButton(
+                    tooltip: context.l10n.commonEdit,
                     icon: Icon(Icons.edit_outlined, size: 20, color: context.palette.textSecondary),
                     onPressed: () => _rename(context, ref, room),
                   ),
+                  if (ref.watch(canEditProvider))
+                    IconButton(
+                      tooltip: context.l10n.commonDelete,
+                      icon: Icon(Icons.delete_outline, size: 20, color: context.palette.danger),
+                      onPressed: () => _delete(context, ref, room),
+                    ),
                 ],
               ),
               Text.rich(
@@ -145,6 +153,23 @@ class RoomDetailPage extends ConsumerWidget {
       () => ref.read(locationsProvider.notifier).rename(room, name),
       loading: context.l10n.loadingRenamingRoom,
     );
+  }
+
+  Future<void> _delete(BuildContext context, WidgetRef ref, Location room) async {
+    final confirmed = await confirmDialog(
+      context,
+      title: context.l10n.catalogDeleteRoomTitle,
+      message: context.l10n.catalogDeleteRoomMessage(room.name),
+      action: context.l10n.commonDelete,
+      color: context.palette.danger,
+    );
+    if (!confirmed || !context.mounted) return;
+    final ok = await runAction(
+      context,
+      () => ref.read(locationsProvider.notifier).delete(room),
+      loading: context.l10n.loadingDeletingRoom,
+    );
+    if (ok && context.mounted) Navigator.of(context).pop();
   }
 
   Future<void> _changePhoto(BuildContext context, WidgetRef ref, Location room) async {

@@ -47,6 +47,14 @@ jobs:
           channel: stable
           cache: true
 
+      - name: Analyze
+        run: |
+          flutter pub get
+          flutter analyze
+
+      - name: Run tests
+        run: flutter test
+
       - name: Verify signing secrets are present
         env:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}

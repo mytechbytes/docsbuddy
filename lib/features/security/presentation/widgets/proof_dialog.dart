@@ -11,11 +11,31 @@ typedef Proof = ({String password, String code});
 /// Asks for the account's password, and, to turn two-step verification off, a code too. Nothing is kept: it goes to the
 /// server, which decides. Null when the person backs out.
 Future<Proof?> askForProof(BuildContext context, {bool withCode = false}) {
-  final password = TextEditingController();
-  final code = TextEditingController();
-  return showDialog<Proof>(
-    context: context,
-    builder: (context) => AlertDialog(
+  return showDialog<Proof>(context: context, builder: (context) => _ProofDialog(withCode: withCode));
+}
+
+class _ProofDialog extends StatefulWidget {
+  const _ProofDialog({required this.withCode});
+  final bool withCode;
+
+  @override
+  State<_ProofDialog> createState() => _ProofDialogState();
+}
+
+class _ProofDialogState extends State<_ProofDialog> {
+  final _password = TextEditingController();
+  final _code = TextEditingController();
+
+  @override
+  void dispose() {
+    _password.dispose();
+    _code.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
       backgroundColor: context.palette.surface,
       title: Text(context.l10n.securityProofTitle, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
       content: SingleChildScrollView(
@@ -23,17 +43,17 @@ Future<Proof?> askForProof(BuildContext context, {bool withCode = false}) {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(withCode ? context.l10n.securityProofBodyWithCode : context.l10n.securityProofBody),
+            Text(widget.withCode ? context.l10n.securityProofBodyWithCode : context.l10n.securityProofBody),
             const SizedBox(height: 12),
             AppTextField(
               label: context.l10n.securityPasswordLabel,
-              controller: password,
+              controller: _password,
               icon: Icons.lock_outline,
               obscure: true,
             ),
-            if (withCode) ...[
+            if (widget.withCode) ...[
               const SizedBox(height: 8),
-              AppTextField(label: context.l10n.mfaCodeLabel, controller: code, icon: Icons.pin_outlined),
+              AppTextField(label: context.l10n.mfaCodeLabel, controller: _code, icon: Icons.pin_outlined),
             ],
           ],
         ),
@@ -41,12 +61,12 @@ Future<Proof?> askForProof(BuildContext context, {bool withCode = false}) {
       actions: [
         TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(context.l10n.commonCancel)),
         TextButton(
-          onPressed: () => Navigator.of(context).pop((password: password.text, code: code.text)),
+          onPressed: () => Navigator.of(context).pop((password: _password.text, code: _code.text)),
           child: Text(context.l10n.commonContinue, style: const TextStyle(fontWeight: FontWeight.w700)),
         ),
       ],
-    ),
-  );
+    );
+  }
 }
 
 /// Shows the recovery codes, once, with a way to keep them.
