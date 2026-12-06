@@ -37,8 +37,8 @@ are generated from `lib/l10n/app_en.arb` on `flutter pub get` / `flutter run`.
 ```bash
 flutter test
 ```
-That includes the end-to-end flows. To run them on a phone or simulator, and to
-see which known defects still reproduce, read [docs/e2e-testing.md](docs/e2e-testing.md).
+That includes the end-to-end flows and the regression tests for the defects found in the 2026-11-27 pass. To run
+them on a phone or simulator, read [docs/e2e-testing.md](docs/e2e-testing.md).
 
 ## Docs
 

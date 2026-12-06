@@ -47,23 +47,18 @@ So these tests do **not** exercise: the server and its repositories, real OAuth 
 links from the OS, real system permission prompts, notification delivery, or Crashlytics. A pass here says the app's
 own flows work against a well-behaved backend.
 
-## Known defects
+## Regression tests for the defects found on 2026-11-27
 
-`flows/known_issues.dart` holds one test per confirmed defect. Each asserts the correct behaviour, so it fails until the
-defect is fixed and is skipped by default. To see which still reproduce:
-
-```bash
-tool/e2e_known_issues.sh
-```
-
-Add a time zone with daylight saving to include BUG-36:
+`flows/known_issues.dart` holds one test per defect of that pass (BUG-01 … BUG-37). All of them are fixed and run with
+the rest of the suite; [e2e-findings.md](e2e-findings.md) says how each was settled. BUG-36 (a clock change) only has
+something to test in a time zone with daylight saving:
 
 ```bash
-TZ=America/New_York tool/e2e_known_issues.sh
+TZ=America/New_York flutter test test/e2e --plain-name BUG-36
 ```
 
-One at a time matters: some of these crash the widget tree, which would fail every test after them in the same run.
-When you fix a defect, move its test into the matching flow file. The list is in [e2e-findings.md](e2e-findings.md).
+To leave the group out while working on something else: `--dart-define=E2E_KNOWN_ISSUES=false`. A defect found later
+can be added there first, with `skip: true`, and un-skipped when it is fixed.
 
 ## Writing a flow
 
