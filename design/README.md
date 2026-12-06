@@ -1,5 +1,8 @@
 # Handoff: DocsBuddy — Local-First Architecture
 
+> **Note:** this was written when the backend was Supabase. The app now uses `docsbuddy-server`; where this page names
+> Supabase, tables or Edge Functions, read it as history ([server-setup.md](../docs/server-setup.md)).
+
 > **For the developer / Claude Code session that picks this up.** This bundle is a frozen snapshot of the design and architecture decisions made before any Flutter code was written. Read this README end-to-end before opening a file. Everything else is supporting material.
 
 ---

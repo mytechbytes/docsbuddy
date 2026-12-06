@@ -1,6 +1,7 @@
 # ADR-0001 — Backend platform choice
 
-- **Status:** Accepted
+- **Status:** Superseded. The app now uses `docsbuddy-server` (Spring Boot, PostgreSQL, Redis); see that repository's
+  `docs/MIGRATION_FROM_SUPABASE.md`. What follows is the reasoning at the time.
 - **Date:** 2026-06-21
 - **Context owner:** Solo founder / lead dev
 

@@ -25,7 +25,7 @@ http.Response json(Object body, [int status = 200]) =>
 http.Response http204() => http.Response('', 204);
 
 http.Response refused(int status, String code, String message, {Map<String, String>? fields}) =>
-    json({'error': {'code': code, 'message': message, if (fields != null) 'fields': fields}}, status);
+    json({'error': {'code': code, 'message': message, 'fields': ?fields}}, status);
 
 /// A client whose server is the function given, with the requests it received kept in [log].
 ({ApiClient client, ApiSession session, List<Sent> log}) apiWith(Answer answer, {DateTime Function()? clock, ApiTokens? signedIn}) {

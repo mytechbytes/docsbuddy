@@ -37,7 +37,7 @@
 	<string>MainMenu</string>
 	<key>NSPrincipalClass</key>
 	<string>NSApplication</string>
-	<!-- Supabase auth deep link (Env.authRedirectUrl). -->
+	<!-- Return link of a browser sign-in (Env.authRedirectUrl). -->
 	<key>CFBundleURLTypes</key>
 	<array>
 		<dict>

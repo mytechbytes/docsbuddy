@@ -5,7 +5,7 @@ build it. What only **you** can do (your Google account): create the Play listin
 upload, and roll out. Steps below cover both.
 
 > **Prerequisite:** merge the network-permission fix (PR #6) first, or the
-> released build can't reach Supabase.
+> released build can't reach the server.
 
 ## 0. Version
 
@@ -38,8 +38,7 @@ Then:
 
 ```bash
 flutter build appbundle --release \
-  --dart-define=SUPABASE_URL=https://YOUR_PROJECT.supabase.co \
-  --dart-define=SUPABASE_ANON_KEY=YOUR_KEY
+  --dart-define=API_BASE_URL=https://YOUR_SERVER
 # → build/app/outputs/bundle/release/app-release.aab
 ```
 
@@ -59,7 +58,7 @@ Workflow **`.github/workflows/release-aab.yml`** (manual: Actions → *Release A
 | `ANDROID_KEYSTORE_PASSWORD` | store password |
 | `ANDROID_KEY_ALIAS` | `upload` |
 | `ANDROID_KEY_PASSWORD` | key password |
-| `SUPABASE_URL` / `SUPABASE_ANON_KEY` | (optional) bake the backend in |
+| `API_BASE_URL` | The server's `https` address, baked into the build |
 
 ```bash
 # produce the base64 secret value:

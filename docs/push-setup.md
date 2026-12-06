@@ -17,35 +17,32 @@ user-facing step: **tap Settings → Enable reminders** once to grant permission
 > `UNUserNotificationCenter.current().delegate = self as? UNUserNotificationCenterDelegate`
 > in `didFinishLaunching` so notifications present in the foreground.
 
-## FCM (optional — cross-device + future server push)
+## FCM (push from the server)
 
-Per the local-first design, FCM is only **silent data pushes** that wake the app
-to sync when *another family member* changes something. It's optional; reminders
-fire locally without it.
+Push is sent by `docsbuddy-server`, through Firebase Cloud Messaging. It carries two things: the reminder itself (the
+server's worker sends it at 09:00 local time, outside the person's quiet hours, for the days they chose), and a message
+with no content that wakes the app on the family's other phones to look again after someone changes something. Reminders
+also fire on the device without it.
 
-### ✅ Now wired (Android)
+### ✅ Wired in the app (Android)
 
 - `android/app/google-services.json` + the `com.google.gms.google-services`
   Gradle plugin (app + settings).
 - `firebase_core` + `firebase_messaging` in `pubspec.yaml`.
 - `lib/core/notifications/fcm_service.dart` — initialises Firebase, requests
-  permission, **registers the device token into Supabase `user_devices`**, and on
-  a foreground message refreshes the catalog. A top-level background handler is
-  registered. Started from `HomeShell` after sign-in (all guarded, so platforms
-  without config are a no-op).
-
-Nothing else to do for Android to *receive* pushes.
+  permission, **registers the phone's token with the server** (`POST /api/v1/docsbuddy/devices`), and on a foreground
+  message refreshes the catalog. A top-level background handler is registered. Started from `HomeShell` after sign-in
+  (all guarded, so platforms without config are a no-op).
 
 ### Still on you
 
-1. **iOS** (when you ship it): add an iOS app in Firebase → download
+1. **The server's Firebase key.** Make a service account and set `FCM_SERVICE_ACCOUNT_JSON` on the server
+   ([service-credentials.md](service-credentials.md)). Without it the server sends nothing by push.
+2. **iOS** (when you ship it): add an iOS app in Firebase → download
    **`GoogleService-Info.plist`** into `ios/Runner/` (via Xcode), enable the
    **Push Notifications** + **Background Modes → Remote notifications**
    capabilities, and upload an **APNs key** in Firebase → Cloud Messaging.
-2. **Sending the pushes** — scaffolded at **`supabase/functions/notify-family`**
-   (service-account walkthrough: `docs/service-credentials.md`).
-   Set the `FIREBASE_SERVICE_ACCOUNT` secret, `supabase functions deploy
-   notify-family`, then add a **Database Webhook** on `asset_dates`/`assets`/
-   `documents` → the function. Full steps in that folder's README.
-3. **Test:** Firebase Console → Cloud Messaging → send a test message to the
-   device token (printed/registered on first run).
+3. **Switch the setting on.** Settings → Push notifications is off in a build until `FEATURE_PUSH_REMINDERS=true`
+   ([feature-flags.md](feature-flags.md)).
+4. **Test:** with the server running its worker, change a reminder on one phone and watch another phone of the same
+   family refresh; or use Firebase Console → Cloud Messaging → send a test message to the registered token.

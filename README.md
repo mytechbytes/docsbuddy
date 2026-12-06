@@ -1,7 +1,7 @@
 # DocsBuddy
 
 Track your family's appliances, vehicles and documents, with service reminders
-so you never miss a renewal. Flutter app (iOS + Android) on Supabase.
+so you never miss a renewal. Flutter app (iOS + Android) that talks to `docsbuddy-server`.
 
 ## Getting started
 
@@ -14,9 +14,9 @@ flutter pub get
 flutter run --dart-define-from-file=config/fake.json
 ```
 
-**Against your Supabase project:**
+**Against `docsbuddy-server`** (start it with `make up` in that repository):
 ```bash
-cp config/dev.example.json config/dev.json   # fill in SUPABASE_URL + SUPABASE_ANON_KEY
+cp config/dev.example.json config/dev.json   # set API_BASE_URL (http://localhost:8290 for a local server)
 flutter run --dart-define-from-file=config/dev.json
 ```
 `config/dev.json` is gitignored — see [config/README.md](config/README.md).
@@ -44,14 +44,13 @@ see which known defects still reproduce, read [docs/e2e-testing.md](docs/e2e-tes
 
 | Topic | File |
 |---|---|
-| Supabase project + database | [docs/supabase-setup.md](docs/supabase-setup.md) |
+| Server, and the build settings the app needs | [docs/server-setup.md](docs/server-setup.md) |
 | Google / Apple / Microsoft sign-in | [docs/social-sign-in.md](docs/social-sign-in.md) |
 | Swapping or adding a backend | [docs/backends.md](docs/backends.md) |
 | Localization | [docs/localization.md](docs/localization.md) |
 | Theming & dark mode | [docs/theming.md](docs/theming.md) |
 | End-to-end tests | [docs/e2e-testing.md](docs/e2e-testing.md) |
 | Open issues and improvements | [docs/e2e-findings.md](docs/e2e-findings.md) |
-| Go API contract (server built; app not yet connected) | [docs/api-reference.md](docs/api-reference.md) |
-| Go API sign-in design and schema | [docs/api-auth.md](docs/api-auth.md) |
+| The API the app calls | `docs/MOBILE_API.md` in `docsbuddy-server` |
 | Push notifications | [docs/push-setup.md](docs/push-setup.md) |
 | Google Play release | [docs/play-store-release.md](docs/play-store-release.md) |

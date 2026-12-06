@@ -1,5 +1,8 @@
 # DocsBuddy — Architecture Review
 
+> **Note:** this was written when the backend was Supabase. The app now uses `docsbuddy-server`; where this page names
+> Supabase, tables or Edge Functions, read it as history ([server-setup.md](server-setup.md)).
+
 Review of `docs/DocsBuddy_Architecture.html` (v1.0). Recommendations are grouped
 by severity. Every item marked **[applied]** has a concrete implementation in
 `supabase/migrations/0001_init.sql` and/or an inline correction in the

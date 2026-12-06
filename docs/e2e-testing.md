@@ -43,7 +43,7 @@ Real: app code, router, providers, screens, translations, and the SharedPreferen
 Replaced (`integration_test/support/`): the backend (in-memory), notifications, push, biometrics, camera and gallery,
 file picker, share sheet and URL launcher.
 
-So these tests do **not** exercise: Supabase and its repositories, row-level security, real OAuth or email links, deep
+So these tests do **not** exercise: the server and its repositories, real OAuth or email links, deep
 links from the OS, real system permission prompts, notification delivery, or Crashlytics. A pass here says the app's
 own flows work against a well-behaved backend.
 

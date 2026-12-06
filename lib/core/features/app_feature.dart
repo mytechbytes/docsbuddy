@@ -4,20 +4,20 @@
 /// Enable one per build with `--dart-define=FEATURE_EMAIL_REMINDERS=true` (CI: a repository variable of the
 /// same name). See docs/feature-flags.md.
 enum AppFeature {
-  /// Settings → Push notifications. Nothing reads this preference: reminders
-  /// are scheduled on the device whatever it says, and the push function
-  /// (`notify-family`, a silent sync wake) ignores it.
+  /// Settings → Push notifications. The server sends reminders and family
+  /// sync wakes through Firebase Cloud Messaging, so it needs
+  /// `FCM_SERVICE_ACCOUNT_JSON` on the server and a Firebase app in the build.
   pushReminders(live: bool.fromEnvironment('FEATURE_PUSH_REMINDERS')),
 
-  /// Settings → Email reminders. Needs `send-reminders-email` deployed with
-  /// its Resend secrets and the daily cron.
+  /// Settings → Email reminders. Sent by the server's reminder worker, so it
+  /// needs the worker running (`STARTERKIT_WORKER`) and outgoing mail set up.
   emailReminders(live: bool.fromEnvironment('FEATURE_EMAIL_REMINDERS')),
 
-  /// Settings → WhatsApp reminders. Needs `send-reminders-whatsapp` deployed
-  /// with its Meta API secrets and the daily cron.
+  /// Settings → WhatsApp reminders. The server has no WhatsApp sender yet, so
+  /// this stays off.
   whatsappReminders(live: bool.fromEnvironment('FEATURE_WHATSAPP_REMINDERS')),
 
-  /// "Continue with Apple". Needs the Apple Services ID and its setup on the server.
+  /// "Continue with Apple". Needs Apple sign-in set up on the server.
   appleSignIn(live: bool.fromEnvironment('FEATURE_APPLE_SIGN_IN')),
 
   /// "Continue with Microsoft". Needs the Entra app and its setup on the server.

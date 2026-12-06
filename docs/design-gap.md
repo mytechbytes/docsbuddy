@@ -1,5 +1,8 @@
 # Design ↔ Code Gap — Summary & Action Plan
 
+> **Note:** this was written when the backend was Supabase. The app now uses `docsbuddy-server`; where this page names
+> Supabase, tables or Edge Functions, read it as history ([server-setup.md](server-setup.md)).
+
 Screenshot-by-screenshot review of the design handoff (`design/screenshots/*`,
 21 screens) against the built app (`lib/features/**`), plus the backing schema
 (`supabase/migrations/*`). Replaces the earlier checklist. `[x]` = done ·

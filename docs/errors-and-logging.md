@@ -5,8 +5,8 @@ Both are centralized — one place decides, everything else calls it.
 ## Errors
 
 ```
-SDK exception ──translateBackendError──▶ AppFailure ──localizeFailure──▶ text in the user's language
-                (core/data/supabase)     (core/error)   (core/l10n)
+HTTP / network error ──translateApiError──▶ AppFailure ──localizeFailure──▶ text in the user's language
+                (core/data/api)          (core/error)   (core/l10n)
                                              │
                                              └──FailureReporter──▶ AppLogger (only the ones worth logging)
 ```
@@ -14,7 +14,7 @@ SDK exception ──translateBackendError──▶ AppFailure ──localizeFail
 | Piece | Where | Job |
 |---|---|---|
 | `AppFailure` (+ `FailureReason`) | `core/error/app_failure.dart` | The one error type that crosses layers. A `reason` is a stable code the UI translates; without one, `message` is shown as-is |
-| `guardBackend` / `translateBackendError` | `core/data/supabase/supabase_guard.dart` | The only translation from SDK exceptions. GoTrue error **codes** become reasons (`invalid_credentials`, `email_not_confirmed`, `over_request_rate_limit`, …); transport errors become `NetworkFailure`; an unknown message passes through |
+| `guardApi` / `translateApiError` | `core/data/api/api_exception.dart` | The only translation from HTTP and transport errors. The server's error **codes** (`{"error":{"code":…}}`) become reasons (`invalid_credentials`, `email_unverified`, `rate_limited`, …); transport errors become `NetworkFailure`; an unknown message passes through |
 | `localizeFailure` / `context.failureText` | `core/l10n/failure_text.dart` | Reason → text in the current language. Pure, so safe in `build` |
 | `FailureReporter` | `core/error/failure_reporter.dart` | Decides what is logged (below); logs each failure once |
 | `FailureObserver` | same file | A Riverpod observer — reports every provider that ends in an error (a screen's data failing to load) without each screen remembering to |
@@ -36,7 +36,7 @@ wrong password, a blank form) → not logged.
 **Adding an error**: add a `FailureReason`, a string in every language
 (`error*` key — the translation test enforces it), and the case in
 `failure_text.dart`. If it comes from the server, map its code in
-`_authReason` (or the equivalent) so it is translated.
+`translateApiError` (`core/data/api/api_exception.dart`) so it is translated.
 
 ## Logging
 

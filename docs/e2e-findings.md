@@ -8,9 +8,10 @@ Three levels of evidence, kept apart on purpose:
 |---|---|
 | **BUG** | Reproduced by a test in `integration_test/flows/known_issues.dart` (headless, on the in-memory backend). |
 | **CR** | Found by reading the code. **Not reproduced.** |
-| **BE** | Backend, read from `supabase/` as it was at `HEAD~1`. The deployed database was **not** checked. |
+| **BE** | Backend, read from `supabase/` as it was at `HEAD~1`. The deployed database was **not** checked. Resolved by the move to `docsbuddy-server`. |
 
-No app code was changed. Every item below is still open.
+No app code was changed by this pass. The BE items were settled by moving to `docsbuddy-server` (below); the BUG and CR
+items are still open unless a line says otherwise.
 
 ## Fix first
 
@@ -18,7 +19,7 @@ No app code was changed. Every item below is still open.
 2. **BUG-04** + **CR-01**: password reset does not reach the "new password" screen, and asking for a code can create an account.
 3. **BUG-06**: two-factor is skipped on the second sign-in.
 4. **CR-02**: a release build without backend secrets accepts any password.
-5. **BE-01**: any signed-in user may be able to complete another family's reminders.
+5. ~~**BE-01**: any signed-in user may be able to complete another family's reminders.~~ Resolved by the server.
 
 BUG-05, 06, 09 and 10 share one cause: nothing is reset when the signed-in user changes. Providers (and
 `RemoteCatalogRepository._familyId`) live as long as the app. Keying a `ProviderScope` or the backend overrides on the
@@ -88,7 +89,7 @@ user id, and clearing notifications and the push token on sign-out, addresses al
 | ID | Severity | Problem |
 |---|---|---|
 | CR-01 | Critical | "Forgot password" calls `signInWithOtp` without `shouldCreateUser: false`; the SDK default is `true`, so an unknown email gets a new account (`auth_remote_data_source.dart:76`). |
-| CR-02 | Critical | With no `SUPABASE_URL`/key the app falls back to the fake backend (`core/config/env.dart:31`). `release-aab.yml` passes empty values when the secrets are missing and can upload that build to Play. Fail the build instead. |
+| CR-02 | Critical | With no `API_BASE_URL` the app falls back to the fake backend (`core/config/env.dart:31`). `release-aab.yml` passes empty values when the secrets are missing and can upload that build to Play. Fail the build instead. |
 | CR-03 | High | A user in more than one family gets an arbitrary one: `families … limit(1)`. Adding an asset first auto-creates "My Home"; joining a family afterwards may keep showing "My Home". |
 | CR-04 | High | Tapping a reminder notification does nothing special: a payload is set but no tap handler is registered. |
 | CR-05 | High | The two-factor gate exists only inside `HomeShell`; it shows the app while loading and allows it if the check fails. Other routes are not guarded. |
@@ -102,16 +103,16 @@ user id, and clearing notifications and the push token on sign-out, addresses al
 | CR-13 | Medium | App lock can be turned off without authenticating. |
 | CR-14 | Low | If notification settings fail to load, defaults are shown as if saved, and the next change would overwrite the real ones. Opening "Active sessions" has no error handling. |
 
-## Backend (from `HEAD~1`, deployed state unverified)
+## Backend (from `HEAD~1`) — resolved by `docsbuddy-server`
 
 | ID | Severity | Problem |
 |---|---|---|
-| BE-00 | High | Commit "Removed Supabase From Here" deleted the migrations and Edge Functions. No copy was found in the sibling `docsbuddy-*` folders, and `README`/`docs` still point to `supabase/`. Confirm where the schema now lives; otherwise restore it. |
-| BE-01 | Critical | `complete_asset_date` is `security definer` with no membership check and no `revoke`, so it appears callable by anyone with a reminder id. |
-| BE-02 | High | Only admins have a write policy on `family_members`. A member or viewer who taps "Leave family" deletes 0 rows, gets no error and stays in the family. |
-| BE-03 | High | The same policy lets an admin demote or remove the owner through the API; the protection is only in the app. |
-| BE-04 | Medium | `accept_invite` overwrites the role on conflict, so an owner redeeming their own "member" invite is demoted. |
-| BE-05 | Medium | Completing a long-overdue recurring reminder advances one period only, so it stays overdue. |
+| BE-00 | High | Resolved: the schema now lives in `docsbuddy-server` (`modules/docsbuddy/db`), and there is no Supabase to restore. Was: Commit "Removed Supabase From Here" deleted the migrations and Edge Functions. No copy was found in the sibling `docsbuddy-*` folders, and `README`/`docs` still point to `supabase/`. Confirm where the schema now lives; otherwise restore it. |
+| BE-01 | Critical | Resolved: completing a date needs the write permission in the date's own family; an outsider is told there is nothing there (`FamilyPolicyTest`). Was: `complete_asset_date` is `security definer` with no membership check and no `revoke`, so it appears callable by anyone with a reminder id. |
+| BE-02 | High | Resolved: anyone but the owner leaves with `POST /teams/{id}/leave`; the owner is asked to hand the family on. Was: Only admins have a write policy on `family_members`. A member or viewer who taps "Leave family" deletes 0 rows, gets no error and stays in the family. |
+| BE-03 | High | Resolved: the owner's membership changes only when ownership is handed on. Was: The same policy lets an admin demote or remove the owner through the API; the protection is only in the app. |
+| BE-04 | Medium | Resolved: a code never changes the role of someone already in the family, and is not used up. Was: `accept_invite` overwrites the role on conflict, so an owner redeeming their own "member" invite is demoted. |
+| BE-05 | Medium | Resolved: a recurring date is brought up to date in one go, counting from its anchor day (`DatesTest`). Was: Completing a long-overdue recurring reminder advances one period only, so it stays overdue. |
 
 ## Improvements
 
@@ -140,5 +141,5 @@ user id, and clearing notifications and the push token on sign-out, addresses al
 - iOS has no `GoogleService-Info.plist`, so no crash reporting or push there.
 - The fakes are more forgiving than the server (no session on code verification, any password accepted), which is why
   the earlier tests passed over BUG-04. Make the fakes follow server rules.
-- Add contract tests against a local Supabase, including row-level security.
+- Add contract tests against a local `docsbuddy-server`.
 - Make "today" come from `clockProvider`; reminder maths calls `DateTime.now()` directly.

@@ -10,11 +10,11 @@ switch that silently does nothing is worse than not offering it, so each one is
 
 | Feature | Where it shows | Needs before it is on | Build flag |
 |---|---|---|---|
-| `pushReminders` | Settings → Push notifications | Nothing reads this preference yet: reminders are scheduled on the device regardless, and `notify-family` (a silent sync wake) ignores it. Decide what it should control, then wire it | `FEATURE_PUSH_REMINDERS` |
-| `emailReminders` | Settings → Email reminders | Deploy `send-reminders-email` + Resend secrets + the daily cron (`supabase/schedules.sql`) | `FEATURE_EMAIL_REMINDERS` |
-| `whatsappReminders` | Settings → WhatsApp reminders | Deploy `send-reminders-whatsapp` + Meta API secrets + the daily cron | `FEATURE_WHATSAPP_REMINDERS` |
-| `appleSignIn` | Sign in / Sign up | Apple Services ID + Supabase setup ([social-sign-in.md](social-sign-in.md) Part 4) | `FEATURE_APPLE_SIGN_IN` |
-| `microsoftSignIn` | Sign in / Sign up | Entra app + Supabase setup ([social-sign-in.md](social-sign-in.md) Part 5) | `FEATURE_MICROSOFT_SIGN_IN` |
+| `pushReminders` | Settings → Push notifications | The server sends reminders and sync wakes by push when `FCM_SERVICE_ACCOUNT_JSON` is set and the build has its Firebase app; reminders are also scheduled on the device | `FEATURE_PUSH_REMINDERS` |
+| `emailReminders` | Settings → Email reminders | The server's worker running with mail settings; it sends at 09:00 local time | `FEATURE_EMAIL_REMINDERS` |
+| `whatsappReminders` | Settings → WhatsApp reminders | Not available: the server has no WhatsApp sender | `FEATURE_WHATSAPP_REMINDERS` |
+| `appleSignIn` | Sign in / Sign up | Apple set up on the server ([social-sign-in.md](social-sign-in.md)) | `FEATURE_APPLE_SIGN_IN` |
+| `microsoftSignIn` | Sign in / Sign up | Microsoft set up on the server ([social-sign-in.md](social-sign-in.md)) | `FEATURE_MICROSOFT_SIGN_IN` |
 
 While a feature is off its switch is dimmed, shown **off** (even if an earlier
 choice was saved — nothing would be sent), and can't change the saved preference.

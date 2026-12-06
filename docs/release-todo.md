@@ -9,25 +9,17 @@ Status of what's needed to ship a Play **internal testing** build.
 > profile, security/2FA, asset photos — is tracked in **§H** and
 > `docs/design-gap.md`. Decide if that's acceptable for testers to see.
 
-## A. Backend (Supabase) — one-stop guide: `supabase/README.md`
-- [x] Schema + RLS + RPCs (`supabase/migrations/` — 10 feature-based files)
-- [x] App wiring (activates when `SUPABASE_URL` + `SUPABASE_ANON_KEY` are set)
-- [ ] Create the project; copy URL + anon key
-- [ ] Run the migrations: paste **`supabase/all_migrations.sql`** into the
-      SQL editor — it resets any existing DocsBuddy objects first
-      (⚠️ destructive), then creates the 10 feature-based migrations
-- [ ] Auth → Providers: enable **Email** (+ **Email OTP** length 6 for reset)
-- [ ] Auth → URL Configuration: **Site URL** = `https://docsbuddy.mytechbytes.in`;
-      **Redirect URLs** += `https://docsbuddy.mytechbytes.in/login-callback`
-      **and** `in.mytechbytes.docsbuddy://login-callback`
-- [x] Google provider — working in the app
-- [ ] (Optional) Apple / Microsoft providers — see `docs/social-sign-in.md`;
-      their buttons are **disabled in the app** until set up, then flip
-      `SocialProvider.enabled` (`lib/features/auth/presentation/widgets/auth_widgets.dart`)
-- [ ] Deploy the 3 Edge Functions + secrets (`notify-family` webhooks;
-      reminder-sender crons via `supabase/schedules.sql`) — commands in
-      `supabase/README.md`; how to obtain each credential (Firebase JSON,
-      Resend, Meta WhatsApp): `docs/service-credentials.md`
+## A. Backend (`docsbuddy-server`) — guide: `docs/server-setup.md`
+- [x] Schema, permissions and API (`docsbuddy-server`, `modules/docsbuddy`)
+- [x] App wiring (`API_BASE_URL`)
+- [ ] Deploy the server (its `backend-java/DEPLOYMENT.md`) and note its public `https` address
+- [ ] On the server: `APP_REDIRECT_URIS` includes `in.mytechbytes.docsbuddy://login-callback`
+- [ ] On the server: mail settings, so the reset and invitation emails and the reminders go
+- [x] Google sign-in works through the server's browser hand-off
+- [ ] (Optional) Apple / Microsoft providers on the server — see `docs/social-sign-in.md`;
+      their buttons stay **off in the app** until the build flag is set (`docs/feature-flags.md`)
+- [ ] (Optional) Firebase service account on the server (`FCM_SERVICE_ACCOUNT_JSON`) for push —
+      how to obtain it: `docs/service-credentials.md`
 
 ## B. Signing key (you lost the old one)
 - [ ] Generate a new upload keystore (`keytool -genkey … -alias upload`)
@@ -38,7 +30,7 @@ Status of what's needed to ship a Play **internal testing** build.
 ## C. GitHub secrets (Settings → Secrets and variables → Actions)
 - [ ] `ANDROID_KEYSTORE_BASE64` (`base64 -i docsbuddy-upload.jks`)
 - [ ] `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`
-- [ ] `SUPABASE_URL`, `SUPABASE_ANON_KEY` (bake backend into the build)
+- [ ] `API_BASE_URL` (the server's `https` address, baked into the build)
 - [ ] (Optional) `PLAY_SERVICE_ACCOUNT_JSON` for auto-upload — you're uploading
       manually, so skip
 
@@ -72,19 +64,12 @@ Status of what's needed to ship a Play **internal testing** build.
 ## G. Known gaps / next features
 - [x] Core features: assets, locations & reminders (dashboard, asset CRUD, add
       reminder)
-- [x] Supabase-backed catalog — persists when `SUPABASE_*` is configured (maps
-      to the 0001 tables; falls back to the seeded fake otherwise). **Needs live
-      testing against a real project.**
-- [x] Documents — attach / upload / view via Supabase Storage (bucket +
-      RLS in 0004_storage.sql). **Needs live testing.**
+- [x] Catalog, documents and family on the server (`docsbuddy-server`); its tests and a run in the iOS simulator cover
+      them. **Not tried with real mail, push or social sign-in.**
 - [x] On-device reminder notifications (local scheduler, 30/7/1-day @ 09:00)
-- [x] FCM wired (Android): google-services.json + firebase_messaging +
-      device-token registration to user_devices
-- [x] FCM sender — `supabase/functions/notify-family` (silent data push on a
-      family member's change). Signs the FCM HTTP-v1 token with Web Crypto (no
-      external module). **You:** `supabase functions deploy notify-family
-      --use-api`, set `FIREBASE_SERVICE_ACCOUNT`, add a Database Webhook on
-      `asset_dates`/`assets`/`documents`. **Not live-tested.**
+- [x] FCM wired (Android): google-services.json + firebase_messaging + device-token registration with the server
+- [x] FCM sender — the server sends reminders and family sync wakes through Firebase (`FCM_SERVICE_ACCOUNT_JSON`).
+      **Not live-tested.**
 - [x] App icon applied via `flutter_launcher_icons` (`assets/icon/*`); regenerate
       with `dart run flutter_launcher_icons`
 - [x] Original logo applied everywhere: `assets/icon/source_logo.png` drives
@@ -116,7 +101,7 @@ Dart models → repository mapping → screens.
 - [x] 07 Asset detail — redesigned to match handoff
 - [x] 09–13 Auth — sign-in/up (Google live; Apple/Microsoft buttons disabled until provider setup), forgot, OTP, reset
 - [x] `updatePassword` repo method (backend for Change password screen)
-- [x] Document upload path to Supabase Storage (pattern reused for photos)
+- [x] Document upload path to the server (pattern reused for photos)
 
 ### Data layer (schema already had the columns) — **phase 1 done**
 - [x] A1 `Asset`: `serial_no, purchase_date, purchase_price, store,

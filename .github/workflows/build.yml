@@ -45,8 +45,8 @@ jobs:
         run: flutter test
 
       - name: Build release APK (debug-signed, installable)
-        # Supabase keys come from repo secrets; when unset, the build falls back
-        # to the local fake auth (Env.hasSupabase == false).
+        # API_BASE_URL comes from a repo secret; when unset, the build falls back
+        # to the in-memory fake backend (Env.hasApi == false).
         run: |
           flutter build apk --release \
             --dart-define=API_BASE_URL="$API_BASE_URL" \

@@ -125,8 +125,8 @@ Every user-facing screen, dialog, snackbar, loading message and empty state
   saved into the user's records, so they appear in English in every language.
   Localizing them needs a product decision (store a key and translate on display,
   or translate when creating) and, for the catalog, the backend seed.
-- **Server-side text:** push notifications and emails sent by the Edge Functions
-  (`supabase/functions`) are written there, not in the app.
+- **Server-side text:** push notifications and emails sent by the server
+  (`docsbuddy-server`) are written there, not in the app.
 - `features/roadmap` — an internal developer checklist.
 - The startup screen (shown before preferences load) follows the device language,
   not a saved in-app choice.
