@@ -99,6 +99,28 @@ void browseFlows() {
       expect(find.text(_fridge), findsWidgets);
     });
 
+    appTest('tapping a push notification opens its asset', (tester, app) async {
+      final ui = await app.launchSignedIn(tester);
+      final asset = (await app.query(tester, app.catalog.assets)).first;
+
+      app.push.tapped.add('asset/${asset.id}');
+      await ui.idle();
+
+      expect(ui.location, AppRoutes.assetPattern);
+      expect(find.text(asset.name), findsWidgets);
+    });
+
+    appTest('an app started by tapping a push notification opens its asset', (tester, app) async {
+      final ui = await app.launchSignedIn(tester);
+      final asset = (await app.query(tester, app.catalog.assets)).first;
+
+      app.push.launchedBy = 'asset/${asset.id}';
+      await app.relaunch(tester);
+
+      expect(ui.location, AppRoutes.assetPattern);
+      expect(find.text(asset.name), findsWidgets);
+    });
+
     appTest('a push from another family member refreshes the lists', (tester, app) async {
       app.push.available = true;
       app.push.currentToken = 'token-1';

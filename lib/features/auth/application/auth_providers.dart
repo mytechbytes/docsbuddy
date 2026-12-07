@@ -6,9 +6,15 @@ final authRepositoryProvider = Provider<AuthRepository>(
   (ref) => throw UnimplementedError('authRepositoryProvider must be overridden'),
 );
 
-/// Reactive signed-in flag for route guards.
+/// Reactive signed-in flag: how things stand now, then every change. A repository reports changes only, so a session
+/// restored at launch is never one of them; without the first value nothing that waits for a sign-in would start.
 final authStateProvider = StreamProvider<bool>((ref) {
-  return ref.watch(authRepositoryProvider).authStateChanges();
+  final auth = ref.watch(authRepositoryProvider);
+  return Stream<bool>.multi((listener) {
+    final changes = auth.authStateChanges().listen(listener.add, onError: listener.addError, onDone: listener.close);
+    listener.onCancel = changes.cancel;
+    listener.add(auth.isSignedIn);
+  });
 });
 
 /// Counts the times somebody has signed in or out. Everything that is one person's (their assets, their family, a

@@ -23,6 +23,12 @@ abstract interface class PushMessagingService {
 
   /// Fires when another device changed shared data (foreground data push).
   Stream<void> get remoteChanges;
+
+  /// The payload of each push notification the person taps while the app is running or in the background.
+  Stream<String> get taps;
+
+  /// The payload of the push notification whose tap started the app, if it was started by one (read once).
+  Future<String?> launchPayload();
 }
 
 class FirebasePushMessagingService implements PushMessagingService {
@@ -68,6 +74,27 @@ class FirebasePushMessagingService implements PushMessagingService {
 
   @override
   Stream<void> get remoteChanges => _changes.stream;
+
+  // The system shows a push that arrives while the app is away, so its tap comes from Firebase, not from the local
+  // notification plugin.
+  @override
+  Stream<String> get taps => firebaseReady
+      ? FirebaseMessaging.onMessageOpenedApp.map(_payload).where((p) => p != null).cast<String>()
+      : const Stream.empty();
+
+  @override
+  Future<String?> launchPayload() async {
+    if (!firebaseReady) return null;
+    try {
+      final message = await FirebaseMessaging.instance.getInitialMessage();
+      return message == null ? null : _payload(message);
+    } catch (e, st) {
+      _logger.warning('Reading the push that started the app failed', error: e, stackTrace: st);
+      return null;
+    }
+  }
+
+  static String? _payload(RemoteMessage message) => message.data['payload'] as String?;
 }
 
 final pushMessagingServiceProvider = Provider<PushMessagingService>(

@@ -1,5 +1,6 @@
 // First launch, onboarding, sign-up, sign-in, password reset, sign-out and the route guards.
 import 'package:docsbuddy/core/widgets/buttons.dart';
+import 'package:docsbuddy/features/devices/data/device_repositories.dart';
 import 'package:docsbuddy/features/auth/presentation/widgets/auth_widgets.dart';
 import 'package:docsbuddy/routing/app_routes.dart';
 import 'package:flutter/material.dart';
@@ -93,9 +94,27 @@ void authFlows() {
       await ui.signOut();
       expect(ui.location, AppRoutes.signIn);
       expect(app.auth.isSignedIn, isFalse);
+      expect(app.notifications.cleared, 1, reason: 'the last person’s notifications were left on the phone');
 
       await app.relaunch(tester);
       expect(ui.location, AppRoutes.signIn);
+    });
+
+    appTest('a sign-in restored at launch starts push and reminders again', (tester, app) async {
+      app.push
+        ..available = true
+        ..currentToken = 'phone-token';
+      final devices = app.backend.createDeviceRepository() as FakeDeviceRepository;
+      final ui = await app.launchSignedIn(tester);
+      expect(devices.registered, contains('phone-token'));
+
+      devices.registered.clear();
+      final askedBefore = app.notifications.permissionRequests;
+      await app.relaunch(tester);
+
+      expect(ui.location, AppRoutes.dashboard);
+      expect(devices.registered, contains('phone-token'), reason: 'the phone was not registered for push again');
+      expect(app.notifications.permissionRequests, greaterThan(askedBefore), reason: 'reminders were not set up again');
     });
 
     appTest('Google sign-in works; Apple and Microsoft are switched off', (tester, app) async {

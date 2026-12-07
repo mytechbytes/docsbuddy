@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/notifications/notification_service.dart';
+import '../../../core/push/push_messaging_service.dart';
 import '../../../routing/app_router.dart';
 import '../../auth/application/auth_providers.dart';
 import '../../catalog/application/catalog_sync.dart';
@@ -20,16 +21,23 @@ final signedInServicesProvider = Provider<void>((ref) {
   ref.watch(notificationTapsProvider);
 });
 
-/// Tapping a reminder notification opens the asset it is about, whether the app was running or the tap started it.
+/// Tapping a reminder notification, scheduled on the phone or pushed by the server, opens the asset it is about,
+/// whether the app was running or the tap started it.
 final notificationTapsProvider = Provider.autoDispose<void>((ref) {
   final service = ref.watch(notificationServiceProvider);
+  final push = ref.watch(pushMessagingServiceProvider);
   final router = ref.read(routerProvider);
   void open(String? payload) {
     final location = locationForPayload(payload);
     if (location != null) router.push(location);
   }
 
-  final taps = service.taps.listen(open);
-  ref.onDispose(taps.cancel);
+  final taps = [service.taps.listen(open), push.taps.listen(open)];
+  ref.onDispose(() {
+    for (final tap in taps) {
+      tap.cancel();
+    }
+  });
   service.launchPayload().then(open);
+  push.launchPayload().then(open);
 });

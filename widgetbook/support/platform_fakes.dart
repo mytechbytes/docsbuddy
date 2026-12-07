@@ -38,6 +38,9 @@ class NoopNotificationService implements NotificationService {
   Future<void> replaceAll(List<LocalAlert> alerts) async {}
 
   @override
+  Future<void> clearAll() async {}
+
+  @override
   Future<void> showTest() async {}
 
   @override
@@ -62,6 +65,12 @@ class NoopPushMessagingService implements PushMessagingService {
 
   @override
   Stream<void> get remoteChanges => const Stream.empty();
+
+  @override
+  Stream<String> get taps => const Stream.empty();
+
+  @override
+  Future<String?> launchPayload() async => null;
 }
 
 /// A device with Face ID and a fingerprint reader that always succeeds, so the

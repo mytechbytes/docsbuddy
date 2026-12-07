@@ -58,6 +58,15 @@ class RecordingNotificationService implements NotificationService {
   @override
   Future<void> replaceAll(List<LocalAlert> alerts) async => scheduled.add(alerts);
 
+  /// How often everything was removed.
+  int cleared = 0;
+
+  @override
+  Future<void> clearAll() async {
+    cleared++;
+    scheduled.add(const []);
+  }
+
   @override
   Future<void> showTest() async => tests++;
 
@@ -89,6 +98,16 @@ class FakePushMessagingService implements PushMessagingService {
 
   @override
   Stream<void> get remoteChanges => changes.stream;
+
+  /// Push notifications "tapped" by a test.
+  final tapped = StreamController<String>.broadcast();
+  String? launchedBy;
+
+  @override
+  Stream<String> get taps => tapped.stream;
+
+  @override
+  Future<String?> launchPayload() async => launchedBy;
 }
 
 class FakeBiometrics implements BiometricAuthenticator {

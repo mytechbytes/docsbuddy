@@ -62,6 +62,7 @@ void main() {
       auth = _MockAuth();
       // Reading the profile starts watching the sign-in state, which is not what these tests are about.
       when(() => auth.authStateChanges()).thenAnswer((_) => const Stream<bool>.empty());
+      when(() => auth.isSignedIn).thenReturn(true);
       container = makeContainer(overrides: testOverrides(auth: auth));
       container.listen(changePasswordControllerProvider, (_, _) {});
       await container.read(profileProvider.future); // email: you@docsbuddy.app

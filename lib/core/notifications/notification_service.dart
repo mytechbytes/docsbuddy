@@ -15,8 +15,12 @@ abstract interface class NotificationService {
   /// Asks for permission (Android 13+, iOS, macOS); false when denied.
   Future<bool> requestPermission();
 
-  /// Cancels everything pending and schedules [alerts].
+  /// Cancels what is still waiting to fire and schedules [alerts]. Notifications already shown stay until the person
+  /// dismisses them.
   Future<void> replaceAll(List<LocalAlert> alerts);
+
+  /// Removes everything, waiting or already shown, pushes included: for signing out.
+  Future<void> clearAll();
 
   Future<void> showTest();
 
@@ -35,11 +39,16 @@ class LocalNotificationService implements NotificationService {
   bool _ready = false;
   final _taps = StreamController<String>.broadcast();
 
+  /// Pushes from the server use this channel too: AndroidManifest.xml names it as Firebase's default.
+  static const channelId = 'reminders';
+  static const _channelName = 'Reminders';
+  static const _channelDescription = 'Asset due-date reminders';
+
   static const _details = NotificationDetails(
     android: AndroidNotificationDetails(
-      'reminders',
-      'Reminders',
-      channelDescription: 'Asset due-date reminders',
+      channelId,
+      _channelName,
+      channelDescription: _channelDescription,
       importance: Importance.high,
       priority: Priority.high,
     ),
@@ -71,6 +80,11 @@ class LocalNotificationService implements NotificationService {
           if (payload != null && payload.isNotEmpty) _taps.add(payload);
         },
       );
+      // Made now, not with the first local notification: a push may arrive before there has been one.
+      await _plugin
+          .resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>()
+          ?.createNotificationChannel(const AndroidNotificationChannel(channelId, _channelName,
+              description: _channelDescription, importance: Importance.high));
       _ready = true;
     } catch (e, st) {
       _logger.warning('Local notifications unavailable', error: e, stackTrace: st);
@@ -97,7 +111,10 @@ class LocalNotificationService implements NotificationService {
     try {
       await init();
       if (!_ready) return;
-      await _plugin.cancelAll();
+      // Not cancelAll: that also takes down what is on screen and not yet read, the server's pushes among it.
+      for (final pending in await _plugin.pendingNotificationRequests()) {
+        await _plugin.cancel(pending.id);
+      }
       for (final a in alerts) {
         await _plugin.zonedSchedule(
           a.id,
@@ -112,6 +129,17 @@ class LocalNotificationService implements NotificationService {
       }
     } catch (e, st) {
       _logger.warning('Scheduling reminders failed', error: e, stackTrace: st);
+    }
+  }
+
+  @override
+  Future<void> clearAll() async {
+    try {
+      await init();
+      if (!_ready) return;
+      await _plugin.cancelAll();
+    } catch (e, st) {
+      _logger.warning('Clearing notifications failed', error: e, stackTrace: st);
     }
   }
 
